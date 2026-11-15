@@ -1,0 +1,89 @@
+.table-layout {
+    position: relative;
+    width: 160px;
+    height: 160px;
+}
+
+.table-round {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background-color: #22c55e;
+    border-radius: 50%;
+    top: 30px;
+    left: 30px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+}
+
+.chair {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background-color: #64748b;
+    border-radius: 6px;
+}
+
+.chair-top {
+    top: 0;
+    left: 65px;
+}
+
+.chair-bottom {
+    bottom: 0;
+    left: 65px;
+}
+
+.chair-left {
+    left: 0;
+    top: 65px;
+}
+
+.chair-right {
+    right: 0;
+    top: 65px;
+}
+
+.available {
+    background-color: #22c55e;
+}
+
+.occupied {
+    background-color: #ef4444;
+}
+
+.table-popup {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    margin-left: 12px;
+    z-index: 10;
+
+    background-color: white;
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border: 1px solid #e2e8f0;
+    min-width: 130px;
+}
+
+.table-popup button {
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 6px;
+    background-color: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.table-popup button:hover {
+    background-color: #1d4ed8;
+}

@@ -1,0 +1,300 @@
+.menu-page {
+    display: flex;
+    width: 100%;
+    min-height: calc(100vh - 60px);
+    background-color: #f1f5f9;
+    box-sizing: border-box;
+}
+
+.menu-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.order-container {
+    width: 350px;
+    flex-shrink: 0;
+    background-color: white;
+    padding: 25px;
+    border-left: 1px solid #ddd;
+    box-sizing: border-box;
+}
+
+.order-items {
+    margin-top: 25px;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.order-item p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 2px solid #e5e7eb;
+    font-size: 18px;
+}
+
+.category-list {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 35px;
+}
+
+.category-list button {
+    width: 280px;
+    padding: 22px;
+    border: none;
+    border-radius: 8px;
+    background-color: #1e293b;
+    color: white;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.category-list button:hover {
+    background-color: #334155;
+}
+
+.back-to-category {
+    align-self: flex-start;
+    padding: 10px 18px;
+    margin-bottom: 25px;
+    border: none;
+    border-radius: 6px;
+    background-color: #64748b;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.back-to-category:hover {
+    background-color: #475569;
+}
+
+.menu-items-list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 25px;
+    box-sizing: border-box;
+    gap: 20px;
+}
+
+.menu-item {
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.menu-item h3 {
+    margin: 0 0 8px;
+    color: #1e293b;
+    font-size: 18px;
+}
+
+.menu-item p {
+    margin: 5px 0;
+    color: #64748b;
+}
+
+.menu-item .menu-item-price {
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+.add-to-order-button {
+    padding: 10px 16px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: #16a34a;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.add-to-order-button:hover {
+    background-color: #15803d;
+}
+
+.out-of-stock-button {
+    padding: 10px 16px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: #94a3b8;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: not-allowed;
+}
+
+.kitchen-confirmation {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.kitchen-confirmation-panel {
+    background-color: white;
+    width: 400px;
+    max-width: 90%;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+}
+
+.kitchen-confirmation-panel h2 {
+    margin: 0 0 12px;
+    color: #1e293b;
+    font-size: 24px;
+}
+
+.kitchen-confirmation-panel > p {
+    color: #64748b;
+    margin-bottom: 25px;
+    font-size: 15px;
+}
+
+.kitchen-confirmation-panel button {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    margin-top: 20px;
+}
+
+.confirm-kitchen-button {
+    background-color: #16a34a;
+    color: white;
+}
+
+.confirm-kitchen-button:hover {
+    background-color: #15803d;
+}
+
+.cancel-kitchen-button {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+.cancel-kitchen-button:hover {
+    background-color: #cbd5e1;
+}
+
+.send-to-kitchen-button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 6px;
+    background-color: #16a34a;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.send-to-kitchen-button:hover {
+    background-color: #15803d;
+}
+
+.mark-as-served-button {
+    padding: 8px 14px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 6px;
+    background-color: #16a34a;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.mark-as-served-button:hover {
+    background-color: #15803d;
+}
+
+.payment-success {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  background: #f5f5f5;
+  color: #222;
+}
+
+.payment-success button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  background: #198754;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.pay-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #198754;
+  color: white;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.pay-button:hover {
+  background: #157347;
+  transform: translateY(-2px);
+}
+
+.pay-button:active {
+  transform: translateY(0);
+}

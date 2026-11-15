@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/RestaurantPosSystem.Tests/RestaurantPosSystem.Tests.csproj" />
+  </Folder>
+  <Project Path="RestaurantPosSystem.Api/RestaurantPosSystem.Api.csproj" />
+  <Project Path="RestaurantPosSystem.Application/RestaurantPosSystem.Application.csproj" />
+  <Project Path="RestaurantPosSystem.Domain/RestaurantPosSystem.Domain.csproj" />
+  <Project Path="RestaurantPosSystem.Infrastructure/RestaurantPosSystem.Infrastructure.csproj" />
+</Solution>

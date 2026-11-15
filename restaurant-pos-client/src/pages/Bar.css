@@ -1,0 +1,95 @@
+.bar-page {
+  min-height: 100vh;
+  background: #181a1f;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+  align-content: start;
+  align-items: start;
+}
+
+.bar-order-card {
+  background: #252830;
+  color: #f5f5f5;
+  border: 1px solid #383c46;
+  border-top: 4px solid #f0a43a;
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.bar-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #414550;
+  padding-bottom: 14px;
+  margin-bottom: 8px;
+}
+
+.bar-order-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #f0a43a;
+}
+
+.bar-order-header p {
+  margin: 0;
+  color: #f0a43a;
+  font-weight: 700;
+}
+
+
+.bar-order-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 125px 90px auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid #383c46;
+}
+
+.bar-order-item strong {
+  color: #fff;
+  font-size: 17px;
+}
+
+.bar-order-item span:nth-child(2) {
+  text-align: left;
+  color: #f0a43a;
+  font-weight: bold;
+}
+
+.bar-order-item span:nth-child(3) {
+  text-align: right;
+  color: #b8bbc4;
+}
+
+.bar-order-item button {
+  background: #f0a43a;
+  color: #181a1f;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.bar-order-item button:hover {
+  background: #ffc266;
+}
+
+@media (max-width: 600px) {
+  .bar-order-item {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .bar-order-item strong {
+    grid-column: 1 / -1;
+  }
+
+  .bar-order-item button {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,442 @@
+using AutoMapper;
+using Moq;
+using RestaurantPosSystem.Application.Dtos;
+using RestaurantPosSystem.Application.Interfaces;
+using RestaurantPosSystem.Application.Services;
+using RestaurantPosSystem.Domain.Entities;
+using Shouldly;
+
+namespace RestaurantPosSystem.Tests
+{
+  public class MenuServiceTests
+  {
+    private readonly Mock<IMenuRepository> _menuRepositoryMock;
+
+    private readonly Mock<IOrderRepository> _orderRepositoryMock;
+
+    private readonly Mock<IMapper> _mapperMock;
+
+    private readonly MenuService _menuService;
+
+    public MenuServiceTests()
+    {
+      _menuRepositoryMock = new Mock<IMenuRepository>();
+
+      _orderRepositoryMock = new Mock<IOrderRepository>();
+
+      _mapperMock = new Mock<IMapper>();
+
+      _menuService = new MenuService(_menuRepositoryMock.Object, _orderRepositoryMock.Object, _mapperMock.Object);
+    }
+
+    [Fact]
+    public async Task GetAllCategories_ShouldReturnCategories_WhenCategoriesExist()
+    {
+      var category1 = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters"
+      };
+
+      var category1Dto = new CategoryDto
+      {
+        CategoryId = 1,
+        CategoryName = "Starters"
+      };
+
+      var category2 = new Category
+      {
+        CategoryId = 2,
+        CategoryName = "Mains"
+      };
+
+      var category2Dto = new CategoryDto
+      {
+        CategoryId = 2,
+        CategoryName = "Mains"
+      };
+
+      var category3 = new Category
+      {
+        CategoryId = 3,
+        CategoryName = "Desserts"
+      };
+
+      var category3Dto = new CategoryDto
+      {
+        CategoryId = 3,
+        CategoryName = "Desserts"
+      };
+
+      var category4 = new Category
+      {
+        CategoryId = 4,
+        CategoryName = "Sides"
+      };
+
+      var category4Dto = new CategoryDto
+      {
+        CategoryId = 4,
+        CategoryName = "Sides"
+      };
+
+      var category5 = new Category
+      {
+        CategoryId = 5,
+        CategoryName = "Drinks"
+      };
+
+      var category5Dto = new CategoryDto
+      {
+        CategoryId = 5,
+        CategoryName = "Drinks"
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetAllCategoriesAsync()).ReturnsAsync(new List<Category>
+      {
+        category1,
+        category2,
+        category3,
+        category4,
+        category5,
+      });
+
+      _mapperMock.Setup(x => x.Map<IEnumerable<CategoryDto>>(It.IsAny<object>())).Returns(new List<CategoryDto>
+      {
+        category1Dto,
+        category2Dto,
+        category3Dto,
+        category4Dto,
+        category5Dto,
+      });
+
+      var result = await _menuService.GetAllCategoriesAsync();
+
+      result.Count().ShouldBe(5);
+
+      result.Select(x => x.CategoryId).ShouldBe(new[] { 1, 2, 3, 4, 5 });
+
+      result.Select(x => x.CategoryName).ShouldBe(new[] { "Starters", "Mains", "Desserts", "Sides", "Drinks" });
+    }
+
+    [Fact]
+    public async Task GetMenuItemsByCategoryIdAsync_ShouldReturnNull_WhenCategoryDoesntExist()
+    {
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(2)).ReturnsAsync((Category?) null);
+
+      var result = await _menuService.GetMenuItemsByCategoryIdAsync(2);
+
+      result.ShouldBe(null);
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(2), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetMenuItemsByCategoryIdAsync_ShouldReturnAnEmptyList_WhenCategoryExist_WithNoMenuItems()
+    {
+
+      var category = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters",
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemsByCategoryIdAsync(1)).ReturnsAsync(new List<MenuItem>
+      {
+        
+      });
+
+      _orderRepositoryMock.Setup(x => x.GetAllOpenOrdersAsync()).ReturnsAsync(new List<Order>
+      {
+        
+      });
+
+      _mapperMock.Setup(x => x.Map<IEnumerable<MenuItemDto>>(It.IsAny<object>())).Returns(new List<MenuItemDto>
+      {
+        
+      });
+
+      var result = await _menuService.GetMenuItemsByCategoryIdAsync(1);
+
+      result.ShouldNotBeNull();
+      result.Count().ShouldBe(0);
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemsByCategoryIdAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetMenuItemsByCategoryIdAsync_ShouldReturnMenuItems_WhenCategoryExistsAndMenuItemsExist()
+    {
+      var category = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters",
+        MenuItems = new List<MenuItem>()
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        CategoryId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m,
+      };
+
+      var inventoryItem = new InventoryItem
+      {
+        InventoryItemId = 1,
+        MenuItemId = 1,
+        StockQuantity = 20
+      };
+
+      var menuItemDto = new MenuItemDto
+      {
+        MenuItemId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m
+      };
+
+      menuItem.InventoryItem = inventoryItem;
+
+      category.MenuItems.Add(menuItem);
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemsByCategoryIdAsync(1)).ReturnsAsync(new List<MenuItem> { menuItem });
+
+      _orderRepositoryMock.Setup(x => x.GetAllOpenOrdersAsync()).ReturnsAsync(new List<Order>());
+
+      _mapperMock.Setup(x => x.Map<IEnumerable<MenuItemDto>>(It.IsAny<object>())).Returns(new List<MenuItemDto>
+      {
+        menuItemDto
+      });
+
+      var result = await _menuService.GetMenuItemsByCategoryIdAsync(1);
+
+      result.ShouldNotBeNull();
+      result.Count().ShouldBe(1);
+      result.First().MenuItemId.ShouldBe(1);
+      result.First().MenuItemName.ShouldBe("Soup Of The Day");
+      result.First().UnitPrice.ShouldBe(9.99m);
+      result.First().AvailableStock.ShouldBe(20);
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemsByCategoryIdAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetMenuItemsByCategoryIdAsync_ShouldDeductReservedQuantityFromAvailableStock()
+    {
+      var category = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters",
+        MenuItems = new List<MenuItem>()
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        CategoryId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m,
+      };
+
+      category.MenuItems.Add(menuItem);
+
+      var inventoryItem = new InventoryItem
+      {
+        InventoryItemId = 1,
+        MenuItemId = 1,
+        StockQuantity = 20
+      };
+
+      menuItem.InventoryItem = inventoryItem;
+
+       var order = new Order
+       {
+         OrderId = 1,
+         OrderStatus = OrderStatus.Open,
+         OrderItems = new List<OrderItem>()
+       };
+
+       var orderItem = new OrderItem
+       {
+         OrderItemId = 1,
+         OrderId = 1,
+         Quantity = 5,
+         MenuItemId = 1
+       };
+
+       order.OrderItems.Add(orderItem);
+
+      var menuItemDto = new MenuItemDto
+      {
+        MenuItemId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemsByCategoryIdAsync(1)).ReturnsAsync(new List<MenuItem> { menuItem });
+
+      _orderRepositoryMock.Setup(x => x.GetAllOpenOrdersAsync()).ReturnsAsync(new List<Order> { order });
+
+      _mapperMock.Setup(x => x.Map<IEnumerable<MenuItemDto>>(It.IsAny<object>())).Returns(new List<MenuItemDto>
+      {
+        menuItemDto
+      });
+
+      var result = await _menuService.GetMenuItemsByCategoryIdAsync(1);
+
+      result.ShouldNotBeNull();
+      result.First().AvailableStock.ShouldBe(15);
+    }
+
+    [Fact]
+    public async Task GetMenuItemsByCategoryIdAsync_ShouldDeductReservedQuantitiesFromMultipleOpenOrders()
+    {
+      var category = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters",
+        MenuItems = new List<MenuItem>()
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        CategoryId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m,
+      };
+
+      category.MenuItems.Add(menuItem);
+
+      var inventoryItem = new InventoryItem
+      {
+        InventoryItemId = 1,
+        MenuItemId = 1,
+        StockQuantity = 20
+      };
+
+      menuItem.InventoryItem = inventoryItem;
+
+       var order1 = new Order
+       {
+         OrderId = 1,
+         OrderStatus = OrderStatus.Open,
+         OrderItems = new List<OrderItem>()
+       };
+
+       var order2 = new Order
+       {
+         OrderId = 2,
+         OrderStatus = OrderStatus.Open,
+         OrderItems = new List<OrderItem>()
+       };
+
+       var orderItem1 = new OrderItem
+       {
+         OrderItemId = 1,
+         OrderId = 1,
+         Quantity = 5,
+         MenuItemId = 1
+       };
+
+       var orderItem2 = new OrderItem
+       {
+         OrderItemId = 2,
+         OrderId = 2,
+         Quantity = 5,
+         MenuItemId = 1
+       };
+
+       order1.OrderItems.Add(orderItem1);
+       order2.OrderItems.Add(orderItem2);
+
+      var menuItemDto = new MenuItemDto
+      {
+        MenuItemId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemsByCategoryIdAsync(1)).ReturnsAsync(new List<MenuItem> { menuItem });
+
+      _orderRepositoryMock.Setup(x => x.GetAllOpenOrdersAsync()).ReturnsAsync(new List<Order> { order1, order2 });
+
+      _mapperMock.Setup(x => x.Map<IEnumerable<MenuItemDto>>(It.IsAny<object>())).Returns(new List<MenuItemDto>
+      {
+        menuItemDto
+      });
+
+      var result = await _menuService.GetMenuItemsByCategoryIdAsync(1);
+
+      result.ShouldNotBeNull();
+      result.First().AvailableStock.ShouldBe(10);
+    }
+
+    
+    [Fact]
+    public async Task GetMenuItemsByCategoryIdAsync_ShouldNotDeductStock_WhenNoOpenOrdersExist()
+    {
+      var category = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters",
+        MenuItems = new List<MenuItem>()
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        CategoryId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m,
+      };
+
+      category.MenuItems.Add(menuItem);
+
+      var inventoryItem = new InventoryItem
+      {
+        InventoryItemId = 1,
+        MenuItemId = 1,
+        StockQuantity = 20
+      };
+
+      menuItem.InventoryItem = inventoryItem;
+
+      var menuItemDto = new MenuItemDto
+      {
+        MenuItemId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemsByCategoryIdAsync(1)).ReturnsAsync(new List<MenuItem> { menuItem });
+
+      _orderRepositoryMock.Setup(x => x.GetAllOpenOrdersAsync()).ReturnsAsync(new List<Order>());
+
+      _mapperMock.Setup(x => x.Map<IEnumerable<MenuItemDto>>(It.IsAny<object>())).Returns(new List<MenuItemDto>
+      {
+        menuItemDto
+      });
+
+      var result = await _menuService.GetMenuItemsByCategoryIdAsync(1);
+
+      result.ShouldNotBeNull();
+      result.First().AvailableStock.ShouldBe(20);
+    }
+  }
+}

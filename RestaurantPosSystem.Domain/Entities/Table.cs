@@ -1,0 +1,13 @@
+namespace RestaurantPosSystem.Domain.Entities
+{
+  public class Table
+  {
+    public int TableId { get; set; }
+
+    public TableStatus TableStatus { get; set; }
+
+    public int Capacity { get; set; }
+    
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
+  }
+}
