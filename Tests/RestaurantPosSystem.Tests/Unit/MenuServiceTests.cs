@@ -6,7 +6,7 @@ using RestaurantPosSystem.Application.Services;
 using RestaurantPosSystem.Domain.Entities;
 using Shouldly;
 
-namespace RestaurantPosSystem.Tests
+namespace RestaurantPosSystem.Tests.Unit
 {
   public class MenuServiceTests
   {
