@@ -107,5 +107,30 @@ namespace RestaurantPosSystem.Tests.Helpers
 
       await db.SaveChangesAsync();
     }
+
+    public async Task SeedPreparingDrink(ApplicationDbContext db)
+    {
+      var order = new Order
+      {
+        OrderId = 4,
+        TableId = 4,
+        OrderStatus = OrderStatus.Open
+      };
+
+      var orderItem = new OrderItem
+      {
+        OrderItemId = 7,
+        OrderId = 4,
+        MenuItemId = 16,
+        Quantity = 1,
+        UnitPrice = 1.99m,
+        OrderItemStatus = OrderItemStatus.Preparing
+      };
+
+      db.Orders.Add(order);
+      db.OrderItems.Add(orderItem);
+
+      await db.SaveChangesAsync();
+    }
   }
 }
