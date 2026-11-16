@@ -28,7 +28,6 @@ namespace RestaurantPosSystem.Application.Services
 
     public async Task<IEnumerable<MenuItemDto>?> GetMenuItemsByCategoryIdAsync(int categoryId)
     {
-
       var category = await _menuRepository.GetCategoryByCategoryIdAsync(categoryId);
 
       if(category == null)

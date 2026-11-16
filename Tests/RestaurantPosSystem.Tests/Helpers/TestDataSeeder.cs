@@ -94,5 +94,18 @@ namespace RestaurantPosSystem.Tests.Helpers
 
       await db.SaveChangesAsync();
     }
+
+    public async Task SeedCategoryWithoutMenuItems(ApplicationDbContext db)
+    {
+      var category = new Category
+      {
+        CategoryId = 6,
+        CategoryName = "Test Category"
+      };
+
+      db.Categories.Add(category);
+
+      await db.SaveChangesAsync();
+    }
   }
 }
