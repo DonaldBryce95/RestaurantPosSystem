@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using RestaurantPosSystem.Infrastructure.Data;
 using Microsoft.Extensions.Logging;
+using MassTransit;
 
 namespace RestaurantPosSystem.Tests.Integration
 {
@@ -31,6 +32,14 @@ namespace RestaurantPosSystem.Tests.Integration
         services.AddDbContext<ApplicationDbContext>(options =>
         {
           options.UseSqlite(dbConnection);
+        });
+
+        services.AddMassTransitTestHarness(x =>
+        {
+          x.SetTestTimeouts(
+            testTimeout: TimeSpan.FromSeconds(30),
+            testInactivityTimeout: TimeSpan.FromSeconds(10)
+          );
         });
       });
     }
