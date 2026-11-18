@@ -17,6 +17,8 @@ namespace RestaurantPosSystem.Domain.Entities
     public int InventoryItemId { get; set; }
 
     public InventoryItem? InventoryItem { get; set; }
+
+    public MenuItemStatus MenuItemStatus { get; set; } = MenuItemStatus.Available;
     
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
   }

@@ -1,3 +1,5 @@
+using RestaurantPosSystem.Domain.Entities;
+
 namespace RestaurantPosSystem.Application.Dtos
 {
   public class MenuItemDto
@@ -13,5 +15,7 @@ namespace RestaurantPosSystem.Application.Dtos
     public int AvailableStock { get; set; }
 
     public int StockQuantity { get; set; }
+
+    public MenuItemStatus MenuItemStatus { get; set; }
   }
 }

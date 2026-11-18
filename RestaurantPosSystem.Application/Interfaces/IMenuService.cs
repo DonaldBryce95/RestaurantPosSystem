@@ -7,5 +7,13 @@ namespace RestaurantPosSystem.Application.Interfaces
     Task<IEnumerable<CategoryDto>> GetAllCategoriesAsync();
 
     Task<IEnumerable<MenuItemDto>?> GetMenuItemsByCategoryIdAsync(int categoryId);
+
+    Task<MenuItemDto> CreateMenuItemAsync(CreateMenuItemDto createMenuItemDto);
+
+    Task<MenuItemDto?> UpdateMenuItemAsync(int menuItemId, UpdateMenuItemDto updateMenuItemDto);
+
+    Task<MenuItemDto?> MarkMenuItemAsUnavailableAsync(int menuItemId);
+
+    Task<MenuItemDto?> MarkMenuItemAsAvailableAsync(int menuItemId);
   }
 }

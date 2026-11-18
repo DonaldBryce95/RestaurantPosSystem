@@ -45,6 +45,11 @@ namespace RestaurantPosSystem.Application.Services
         return null;
       }
 
+      if (item.MenuItemStatus == MenuItemStatus.Unavailable)
+      {
+        throw new InvalidOperationException("Menu item is unavailable.");
+      }
+
       var openOrders = await _orderRepository.GetAllOpenOrdersAsync();
 
       var reservedQuantity = openOrders.SelectMany(o => o.OrderItems).Where(oi => oi.MenuItemId == menuItemId).Sum(oi => oi.Quantity);

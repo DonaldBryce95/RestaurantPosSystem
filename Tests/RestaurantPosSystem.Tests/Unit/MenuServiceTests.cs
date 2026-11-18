@@ -1,5 +1,6 @@
 using AutoMapper;
 using Moq;
+using NUnit.Framework.Internal.Commands;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Application.Interfaces;
 using RestaurantPosSystem.Application.Services;
@@ -437,6 +438,369 @@ namespace RestaurantPosSystem.Tests.Unit
 
       result.ShouldNotBeNull();
       result.First().AvailableStock.ShouldBe(20);
+    }
+
+    [Fact]
+    public async Task CreateMenuItemAsync_ShouldThrowArgumentNullException_WhenDtoIsNull()
+    {
+      await Assert.ThrowsAsync<ArgumentNullException>(() => _menuService.CreateMenuItemAsync(null!));
+    }
+
+    [Fact]
+    public async Task CreateMenuItemAsync_ShouldThrowArgumentException_WhenCategoryDoesntExist()
+    {
+      var createMenuItemDto = new CreateMenuItemDto
+      {
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(createMenuItemDto.CategoryId)).ReturnsAsync((Category?) null);
+
+      await Assert.ThrowsAsync<ArgumentException>(() => _menuService.CreateMenuItemAsync(createMenuItemDto));
+    }
+
+    [Fact]
+    public async Task CreateMenuItemAsync_ShouldReturnMenuItemDto_WhenDtoIsValid()
+    {
+      var createMenuItemDto = new CreateMenuItemDto
+      {
+        CategoryId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      var itemDto = new MenuItemDto
+      {
+        MenuItemId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      var category = new Category
+      {
+        CategoryId = 1
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(createMenuItemDto.CategoryId)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.GetInventoryAsync()).ReturnsAsync(new Inventory());
+
+      _menuRepositoryMock.Setup(x => x.CreateMenuItemAsync(It.IsAny<MenuItem>())).ReturnsAsync((MenuItem menuItem) => menuItem);
+
+      _mapperMock.Setup(x => x.Map<MenuItemDto>(It.IsAny<MenuItem>())).Returns(itemDto);
+
+      var result = await _menuService.CreateMenuItemAsync(createMenuItemDto);
+
+      result.MenuItemId.ShouldBe(1);
+      result.MenuItemName.ShouldBe("Chips");
+      result.Description.ShouldBe("Delicious Chips");
+      result.UnitPrice.ShouldBe(4.99m);
+
+      _menuRepositoryMock.Verify(
+        x => x.CreateMenuItemAsync(It.IsAny<MenuItem>()),
+        Times.Once
+      );
+    }
+    
+    [Fact]
+    public async Task CreateMenuItemAsync_ShouldCreateInventoryItemWithZeroStock_WhenDtoIsValid()
+    {
+      var createMenuItemDto = new CreateMenuItemDto
+      {
+        CategoryId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      var category = new Category
+      {
+        CategoryId = 1
+      };
+
+      MenuItem? capturedMenuItem = null;
+
+      var inventory = new Inventory();
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(createMenuItemDto.CategoryId)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.CreateMenuItemAsync(It.IsAny<MenuItem>())).Callback<MenuItem>(menuItem => capturedMenuItem = menuItem).ReturnsAsync((MenuItem menuItem) => menuItem);
+
+      _menuRepositoryMock.Setup(x => x.GetInventoryAsync()).ReturnsAsync(inventory);
+
+      await _menuService.CreateMenuItemAsync(createMenuItemDto);
+
+      capturedMenuItem.ShouldNotBeNull();
+      capturedMenuItem!.InventoryItem.ShouldNotBeNull();
+      capturedMenuItem.InventoryItem.StockQuantity.ShouldBe(0);
+      capturedMenuItem.InventoryItem.MenuItem.ShouldBe(capturedMenuItem);
+      capturedMenuItem.InventoryItem.Inventory.ShouldBe(inventory);
+
+      _menuRepositoryMock.Verify(x => x.CreateMenuItemAsync(It.IsAny<MenuItem>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateMenuItemAsync_ShouldThrowArgumentNullException_WhenUpdateDtoIsNull()
+    {
+      int menuItemId = 2;
+
+      await Assert.ThrowsAsync<ArgumentNullException>(() => _menuService.UpdateMenuItemAsync(menuItemId, null!));
+    }
+
+    [Fact]
+    public async Task UpdateMenuItemAsync_ShouldReturnNull_WhenExistingMenuItemIsNull()
+    {
+      var updateMenuItemDto = new UpdateMenuItemDto
+      {
+        CategoryId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1)).ReturnsAsync((MenuItem?) null);
+
+      var result = await _menuService.UpdateMenuItemAsync(1, updateMenuItemDto);
+
+      result.ShouldBeNull();
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemByMenuItemIdAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateMenuItemAsync_ShouldReturnNull_WhenCategoryDoesntExist()
+    {
+      var updateMenuItemDto = new UpdateMenuItemDto
+      {
+        CategoryId = 999,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        CategoryId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1)).ReturnsAsync(menuItem);
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(999)).ReturnsAsync((Category?) null);
+
+      var result = await _menuService.UpdateMenuItemAsync(1, updateMenuItemDto);
+
+      result.ShouldBeNull();
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemByMenuItemIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(999), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateMenuItemAsync_ShouldUpdateMenuItemAndReturnDto_WhenDtoIsValid()
+    {
+      var updateMenuItemDto = new UpdateMenuItemDto
+      {
+        CategoryId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        CategoryId = 2,
+        MenuItemName = "Old Name",
+        Description = "Old Description",
+        UnitPrice = 2.99m
+      };
+
+      var menuItemDto = new MenuItemDto
+      {
+        MenuItemId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      var category = new Category
+      {
+        CategoryId = 1
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1)).ReturnsAsync(menuItem);
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.UpdateMenuItemAsync(menuItem)).ReturnsAsync(menuItem);
+
+      _mapperMock.Setup(x => x.Map<MenuItemDto>(menuItem)).Returns(menuItemDto);
+
+      var result = await _menuService.UpdateMenuItemAsync(1, updateMenuItemDto);
+
+      result.ShouldNotBeNull();
+      result.MenuItemId.ShouldBe(1);
+      result.MenuItemName.ShouldBe("Chips");
+      result.Description.ShouldBe("Delicious Chips");
+      result.UnitPrice.ShouldBe(4.99m);
+
+      menuItem.CategoryId.ShouldBe(1);
+      menuItem.MenuItemName.ShouldBe("Chips");
+      menuItem.Description.ShouldBe("Delicious Chips");
+      menuItem.UnitPrice.ShouldBe(4.99m);
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemByMenuItemIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.UpdateMenuItemAsync(menuItem), Times.Once);
+
+      _mapperMock.Verify(x => x.Map<MenuItemDto>(menuItem), Times.Once);
+    }
+
+    [Fact]
+    public async Task MarkMenuItemAsUnavailableAsync_ShouldReturnNull_WhenMenuItemDoesntExist()
+    {
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1)).ReturnsAsync((MenuItem?) null);
+
+      var result = await _menuService.MarkMenuItemAsUnavailableAsync(1);
+
+      result.ShouldBeNull();
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemByMenuItemIdAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task MarkMenuItemAsUnavailableAsync_ShouldReturnNull_WhenMenuItemIsUnavailable()
+    {
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        MenuItemName = "Chips",
+        MenuItemStatus = MenuItemStatus.Unavailable
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1)).ReturnsAsync(menuItem);
+
+      var result = await _menuService.MarkMenuItemAsUnavailableAsync(1);
+
+      result.ShouldBeNull();
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemByMenuItemIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.UpdateMenuItemAsync(menuItem), Times.Never);
+    }
+
+    [Fact]
+    public async Task MarkMenuItemAsUnavailableAsync_ShouldReturnMenuItemDto_WhenDataIsValid()
+    {
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        MenuItemStatus = MenuItemStatus.Available
+      };
+
+      var menuItemDto = new MenuItemDto
+      {
+        MenuItemId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        MenuItemStatus = MenuItemStatus.Unavailable
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1)).ReturnsAsync(menuItem);
+
+      _menuRepositoryMock.Setup(x => x.UpdateMenuItemAsync(menuItem)).ReturnsAsync(menuItem);
+
+      _mapperMock.Setup(x => x.Map<MenuItemDto>(menuItem)).Returns(menuItemDto);
+
+      var result = await _menuService.MarkMenuItemAsUnavailableAsync(1);
+
+      result.ShouldNotBeNull();
+      result.MenuItemStatus.ShouldBe(MenuItemStatus.Unavailable);
+
+      menuItem.MenuItemStatus.ShouldBe(MenuItemStatus.Unavailable);
+
+      _menuRepositoryMock.Verify(x => x.UpdateMenuItemAsync(menuItem), Times.Once);
+    }
+
+    [Fact]
+    public async Task MarkMenuItemAsAvailableAsync_ShouldReturnNull_WhenMenuItemDoesntExist()
+    {
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1)).ReturnsAsync((MenuItem?) null);
+
+      var result = await _menuService.MarkMenuItemAsAvailableAsync(1);
+
+      result.ShouldBeNull();
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemByMenuItemIdAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task MarkMenuItemAsAvailableAsync_ShouldReturnNull_WhenMenuItemIsAvailable()
+    {
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        MenuItemName = "Chips",
+        MenuItemStatus = MenuItemStatus.Available
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1)).ReturnsAsync(menuItem);
+
+      var result = await _menuService.MarkMenuItemAsAvailableAsync(1);
+
+      result.ShouldBeNull();
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemByMenuItemIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.UpdateMenuItemAsync(menuItem), Times.Never);
+    }
+
+    [Fact]
+    public async Task MarkMenuItemAsAvailableAsync_ShouldReturnMenuItemDto_WhenDataIsValid()
+    {
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        MenuItemStatus = MenuItemStatus.Unavailable
+      };
+
+      var menuItemDto = new MenuItemDto
+      {
+        MenuItemId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        MenuItemStatus = MenuItemStatus.Available
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1)).ReturnsAsync(menuItem);
+
+      _menuRepositoryMock.Setup(x => x.UpdateMenuItemAsync(menuItem)).ReturnsAsync(menuItem);
+
+      _mapperMock.Setup(x => x.Map<MenuItemDto>(menuItem)).Returns(menuItemDto);
+
+      var result = await _menuService.MarkMenuItemAsAvailableAsync(1);
+
+      result.ShouldNotBeNull();
+      result.MenuItemStatus.ShouldBe(MenuItemStatus.Available);
+
+      menuItem.MenuItemStatus.ShouldBe(MenuItemStatus.Available);
+
+      _menuRepositoryMock.Verify(x => x.UpdateMenuItemAsync(menuItem), Times.Once);
     }
   }
 }

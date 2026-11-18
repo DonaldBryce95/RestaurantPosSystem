@@ -1,0 +1,362 @@
+using System.Net;
+using System.Net.Http.Json;
+using Azure;
+using MassTransit.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using RestaurantPosSystem.Application.Dtos;
+using RestaurantPosSystem.Domain.Entities;
+using RestaurantPosSystem.Infrastructure.Data;
+using Shouldly;
+
+namespace RestaurantPosSystem.Tests.Integration
+{
+  public class AdminApiIntegrationTests
+  {
+    [Fact]
+    public async Task CreateMenuItem_ReturnsCreated_WhenDtoIsValid()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var createMenuItemDto = new CreateMenuItemDto
+      {
+          CategoryId = 1,
+          MenuItemName = "Chips",
+          Description = "Delicious Chips",
+          UnitPrice = 4.99m
+      };
+
+      var response = await client.PostAsJsonAsync("/api/admin/menuItems", createMenuItemDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+      var result = await response.Content.ReadFromJsonAsync<MenuItemDto>();
+
+      result.ShouldNotBeNull();
+      result.MenuItemName.ShouldBe("Chips");
+      result.Description.ShouldBe("Delicious Chips");
+      result.UnitPrice.ShouldBe(4.99m);
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var inventoryItem = await db.InventoryItems.FirstOrDefaultAsync(ii => ii.MenuItem!.MenuItemName == "Chips");
+
+        inventoryItem.ShouldNotBeNull();
+        inventoryItem.StockQuantity.ShouldBe(0);
+      }
+    }
+
+    [Fact]
+    public async Task UpdateMenuItem_ReturnsNotFound_WhenMenuItemDoesntExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var updateMenuItemDto = new UpdateMenuItemDto
+      {
+        CategoryId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      var response = await client.PutAsJsonAsync("/api/admin/menuItems/999", updateMenuItemDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task UpdateMenuItem_ReturnsOk_WhenDtoIsValid()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      MenuItem menuItem;
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        menuItem = new MenuItem
+        {
+          CategoryId = 1,
+          MenuItemName = "Chips",
+          Description = "Delicious Chips",
+          UnitPrice = 4.99m
+        };
+
+        db.MenuItems.Add(menuItem);
+
+        await db.SaveChangesAsync();
+      }
+
+      var menuItemId = menuItem.MenuItemId;
+
+      using var client = factory.CreateClient();
+
+      var updateMenuItemDto = new UpdateMenuItemDto
+      {
+        CategoryId = 1,
+        MenuItemName = "Loaded Chips",
+        Description = "Freshly cooked chips",
+        UnitPrice = 5.99m
+      };
+
+      var response = await client.PutAsJsonAsync($"/api/admin/menuItems/{menuItemId}", updateMenuItemDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var updatedMenuItem = await db.MenuItems.FirstOrDefaultAsync(mi => mi.MenuItemId == menuItemId);
+
+        updatedMenuItem.ShouldNotBeNull();
+        updatedMenuItem.CategoryId.ShouldBe(1);
+        updatedMenuItem.MenuItemName.ShouldBe("Loaded Chips");
+        updatedMenuItem.Description.ShouldBe("Freshly cooked chips");
+        updatedMenuItem.UnitPrice.ShouldBe(5.99m);
+      }
+    }
+
+    [Fact]
+    public async Task UpdateStockQuantity_ReturnsNotFound_WhenInventoryItemDoesntExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var updateStockQuantityDto = new UpdateStockQuantityDto
+      {
+        StockQuantity = 10
+      };
+
+      var response = await client.PutAsJsonAsync("/api/admin/inventoryItems/999", updateStockQuantityDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task UpdateStockQuantity_ReturnsOk_WhenDtoIsValid()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      InventoryItem inventoryItem;
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var inventory = new Inventory();
+
+        var category = new Category
+        {
+          CategoryName = "Sides"
+        };
+
+        db.Categories.Add(category);
+        await db.SaveChangesAsync();
+
+        var menuItem = new MenuItem
+        {
+            CategoryId = category.CategoryId,
+            MenuItemName = "Chips",
+            Description = "Delicious Chips",
+            UnitPrice = 4.99m
+        };
+
+        inventoryItem = new InventoryItem
+        {
+          Inventory = inventory,
+          MenuItem = menuItem,
+          StockQuantity = 10
+        };
+
+        db.InventoryItems.Add(inventoryItem);
+
+        await db.SaveChangesAsync();
+      }
+
+      var inventoryItemId = inventoryItem.InventoryItemId;
+
+      var client = factory.CreateClient();
+
+      var updateStockQuantityDto = new UpdateStockQuantityDto
+      {
+        StockQuantity = 15
+      };
+
+      var response = await client.PutAsJsonAsync($"/api/admin/inventoryItems/{inventoryItemId}", updateStockQuantityDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var updatedInventoryItem = await db.InventoryItems.FirstOrDefaultAsync(ii => ii.InventoryItemId == inventoryItemId);
+
+        updatedInventoryItem.ShouldNotBeNull();
+        updatedInventoryItem.StockQuantity.ShouldBe(15);
+      }
+    }
+
+    [Fact]
+    public async Task MarkMenuItemAsUnavailable_ReturnsNotFound_WhenMenuItemDoesntExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var response = await client.PutAsync("/api/admin/menuItem/999/unavailable", null);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task MarkMenuItemAsUnavailable_ReturnsOk_WhenMenuItemExists()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      InventoryItem inventoryItem;
+
+      MenuItem menuItem;
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var inventory = new Inventory();
+
+        var category = new Category
+        {
+          CategoryName = "Sides"
+        };
+
+        db.Categories.Add(category);
+        await db.SaveChangesAsync();
+
+        menuItem = new MenuItem
+        {
+            CategoryId = category.CategoryId,
+            MenuItemName = "Chips",
+            Description = "Delicious Chips",
+            UnitPrice = 4.99m
+        };
+
+        inventoryItem = new InventoryItem
+        {
+          Inventory = inventory,
+          MenuItem = menuItem,
+          StockQuantity = 10
+        };
+
+        db.InventoryItems.Add(inventoryItem);
+
+        await db.SaveChangesAsync();
+      }
+
+      var menuItemId = menuItem.MenuItemId;
+
+      using var client = factory.CreateClient();
+
+      var response = await client.PutAsync($"/api/admin/menuItem/{menuItemId}/unavailable", null);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var updatedMenuItem = await db.MenuItems.FirstOrDefaultAsync(mi => mi.MenuItemId == menuItemId);
+
+        updatedMenuItem.ShouldNotBeNull();
+        updatedMenuItem.MenuItemStatus.ShouldBe(MenuItemStatus.Unavailable);
+      }
+    }
+
+    [Fact]
+    public async Task MarkMenuItemAsAvailable_ReturnsOk_WhenMenuItemExists()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      InventoryItem inventoryItem;
+
+      MenuItem menuItem;
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var inventory = new Inventory();
+
+        var category = new Category
+        {
+          CategoryName = "Sides"
+        };
+
+        db.Categories.Add(category);
+        await db.SaveChangesAsync();
+
+        menuItem = new MenuItem
+        {
+            CategoryId = category.CategoryId,
+            MenuItemName = "Chips",
+            Description = "Delicious Chips",
+            UnitPrice = 4.99m,
+            MenuItemStatus = MenuItemStatus.Unavailable
+        };
+
+        inventoryItem = new InventoryItem
+        {
+          Inventory = inventory,
+          MenuItem = menuItem,
+          StockQuantity = 10
+        };
+
+        db.InventoryItems.Add(inventoryItem);
+
+        await db.SaveChangesAsync();
+      }
+
+      var menuItemId = menuItem.MenuItemId;
+
+      using var client = factory.CreateClient();
+
+      var response = await client.PutAsync($"/api/admin/menuItem/{menuItemId}/available", null);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var updatedMenuItem = await db.MenuItems.FirstOrDefaultAsync(mi => mi.MenuItemId == menuItemId);
+
+        updatedMenuItem.ShouldNotBeNull();
+        updatedMenuItem.MenuItemStatus.ShouldBe(MenuItemStatus.Available);
+      }
+    }
+  }
+}
