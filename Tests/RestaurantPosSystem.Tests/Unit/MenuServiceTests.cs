@@ -961,5 +961,78 @@ namespace RestaurantPosSystem.Tests.Unit
 
       _menuRepositoryMock.Verify(x => x.UpdateCategoryAsync(It.IsAny<Category>()), Times.Once);
     }
+
+    [Fact]
+    public async Task DeleteCategoryAsync_ShouldReturnFalse_WhenCatgeoryDoesntExist()
+    {
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync((Category?) null);
+
+      var result = await _menuService.DeleteCategoryAsync(1);
+
+      result.ShouldBeFalse();
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.DeleteCategoryAsync(It.IsAny<Category>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteCategoryAsync_ShouldThrowInvalidOperationException_WhenMenuItemsExist()
+    {
+      var menuItem1 = new MenuItem
+      {
+        MenuItemId = 1,
+        CategoryId = 1,
+        MenuItemName = "Chips"
+      };
+
+      var menuItem2 = new MenuItem
+      {
+        MenuItemId = 2,
+        CategoryId = 1,
+        MenuItemName = "Garlic Bread"
+      };
+
+      var category = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters",
+        MenuItems = new List<MenuItem>
+        {
+          menuItem1,
+          menuItem2
+        }
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      await Assert.ThrowsAsync<InvalidOperationException>(() => _menuService.DeleteCategoryAsync(1));
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.DeleteCategoryAsync(It.IsAny<Category>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteCategoryAsync_ShouldReturnTrue_WhenDataIsValid()
+    {
+      var category = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters"
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.DeleteCategoryAsync(It.IsAny<Category>())).ReturnsAsync(true);
+
+      var result = await _menuService.DeleteCategoryAsync(1);
+
+      result.ShouldBeTrue();
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.DeleteCategoryAsync(category), Times.Once);
+    }
   }
 }

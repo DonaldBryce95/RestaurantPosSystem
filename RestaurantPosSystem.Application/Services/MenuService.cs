@@ -83,6 +83,23 @@ namespace RestaurantPosSystem.Application.Services
       return _mapper.Map<MenuItemDto>(menuItem);
     }
 
+    public async Task<bool> DeleteCategoryAsync(int categoryId)
+    {
+      var category = await _menuRepository.GetCategoryByCategoryIdAsync(categoryId);
+
+      if (category == null)
+      {
+        return false;
+      }
+
+      if(category.MenuItems.Any())
+      {
+        throw new InvalidOperationException("Unable to delete category becuase it currently contains menu items");
+      }
+
+      return await _menuRepository.DeleteCategoryAsync(category);
+    }
+
     public async Task<IEnumerable<CategoryDto>> GetAllCategoriesAsync()
     {
       var categories = await _menuRepository.GetAllCategoriesAsync();

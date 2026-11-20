@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Application.Interfaces;
+using RestaurantPosSystem.Domain.Entities;
 
 namespace RestaurantPosSystem.Api.Controllers
 {
@@ -97,6 +98,19 @@ namespace RestaurantPosSystem.Api.Controllers
       }
 
       return Ok(category);
+    }
+
+    [HttpDelete("categories/{categoryId}")]
+    public async Task <ActionResult> DeleteCategory(int categoryId)
+    {
+      var result = await _menuService.DeleteCategoryAsync(categoryId);
+
+      if(!result)
+      {
+        return NotFound();
+      }
+
+      return NoContent();
     }
   }
 }

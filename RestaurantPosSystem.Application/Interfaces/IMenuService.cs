@@ -19,5 +19,7 @@ namespace RestaurantPosSystem.Application.Interfaces
     Task<CategoryDto> CreateCategoryAsync(CreateCategoryDto createCategoryDto);
 
     Task<CategoryDto?> UpdateCategoryAsync(int categoryId, UpdateCategoryDto updateCategoryDto);
+
+    Task<bool> DeleteCategoryAsync(int categoryId);
   }
 }

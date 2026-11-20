@@ -25,5 +25,7 @@ namespace RestaurantPosSystem.Application.Interfaces
     Task<Category> CreateCategoryAsync(Category category);
 
     Task<Category> UpdateCategoryAsync(Category category);
+
+    Task<bool> DeleteCategoryAsync(Category category);
   }
 }

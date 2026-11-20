@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using Azure;
+using MassTransit.SagaStateMachine;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.OpenApi;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Domain.Entities;
 using RestaurantPosSystem.Infrastructure.Data;
@@ -437,6 +439,96 @@ namespace RestaurantPosSystem.Tests.Integration
 
       updatedCategory.ShouldNotBeNull();
       updatedCategory.CategoryName.ShouldBe("Kids Menu");
+    }
+
+    [Fact]
+    public async Task UpdateCategory_ReturnsBadRequest_WhenCategoryNameExists()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      int categoryId;
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var category = await db.Categories.FirstOrDefaultAsync(c => c.CategoryName == "Starters");
+
+        category.ShouldNotBeNull();
+        categoryId = category.CategoryId;
+      }
+
+      var updateCategoryDto = new UpdateCategoryDto
+      {
+        CategoryName = "Drinks"
+      };
+
+      using var client = factory.CreateClient();
+
+      var response = await client.PutAsJsonAsync($"/api/admin/categories/{categoryId}", updateCategoryDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task DeleteCategory_ReturnsNotFound_WhenCategoryDoesntExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var response = await client.DeleteAsync("/api/admin/categories/999");
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task DeleteCategory_ReturnsConflict_WhenCategoryHasMenuItems()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var response = await client.DeleteAsync("/api/admin/categories/1");
+
+      response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task DeleteCategory_ReturnsNoContent_WhenCategoryIsEmpty()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      int categoryId;
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var category = new Category
+        {
+          CategoryName = "Kids"
+        };
+
+        db.Categories.Add(category);
+        await db.SaveChangesAsync();
+
+        categoryId = category.CategoryId;
+      }
+
+      using var client = factory.CreateClient();
+
+      var response = await client.DeleteAsync($"/api/admin/categories/{categoryId}");
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
   }
 }

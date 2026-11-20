@@ -32,6 +32,15 @@ namespace RestaurantPosSystem.Infrastructure.Repositories
       return menuItem;
     }
 
+    public async Task<bool> DeleteCategoryAsync(Category category)
+    {
+      _dbContext.Categories.Remove(category);
+
+      await _dbContext.SaveChangesAsync();
+
+      return true;
+    }
+
     public async Task<IEnumerable<Category>> GetAllCategoriesAsync()
     {
       return await _dbContext.Categories.AsNoTracking().ToListAsync();
@@ -44,7 +53,7 @@ namespace RestaurantPosSystem.Infrastructure.Repositories
 
     public async Task<Category?> GetCategoryByCategoryIdAsync(int categoryId)
     {
-      return await _dbContext.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.CategoryId == categoryId);
+      return await _dbContext.Categories.AsNoTracking().Include(c => c.MenuItems).FirstOrDefaultAsync(c => c.CategoryId == categoryId);
     }
 
     public async Task<Category?> GetCategoryByCategoryNameAsync(string categoryName)
