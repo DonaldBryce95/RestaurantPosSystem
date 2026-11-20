@@ -14,6 +14,15 @@ namespace RestaurantPosSystem.Infrastructure.Repositories
       _dbContext = dbContext;
     }
 
+    public async Task<Category> CreateCategoryAsync(Category category)
+    {
+      await _dbContext.Categories.AddAsync(category);
+
+      await _dbContext.SaveChangesAsync();
+
+      return category;
+    }
+
     public async Task<MenuItem> CreateMenuItemAsync(MenuItem menuItem)
     {
       await _dbContext.MenuItems.AddAsync(menuItem);
@@ -38,6 +47,11 @@ namespace RestaurantPosSystem.Infrastructure.Repositories
       return await _dbContext.Categories.AsNoTracking().FirstOrDefaultAsync(c => c.CategoryId == categoryId);
     }
 
+    public async Task<Category?> GetCategoryByCategoryNameAsync(string categoryName)
+    {
+      return await _dbContext.Categories.FirstOrDefaultAsync(c => c.CategoryName == categoryName);
+    }
+
     public async Task<Inventory?> GetInventoryAsync()
     {
       return await _dbContext.Inventories.FirstOrDefaultAsync();
@@ -51,6 +65,15 @@ namespace RestaurantPosSystem.Infrastructure.Repositories
     public async Task<IEnumerable<MenuItem>> GetMenuItemsByCategoryIdAsync(int categoryId)
     {
       return await _dbContext.MenuItems.Where(mi => mi.MenuItemStatus == MenuItemStatus.Available).Include(mi => mi.InventoryItem).Where(mi => mi.CategoryId == categoryId).AsNoTracking().ToListAsync();
+    }
+
+    public async Task<Category> UpdateCategoryAsync(Category category)
+    {
+      _dbContext.Categories.Update(category);
+
+      await _dbContext.SaveChangesAsync();
+
+      return category;
     }
 
     public async Task<MenuItem> UpdateMenuItemAsync(MenuItem menuItem)

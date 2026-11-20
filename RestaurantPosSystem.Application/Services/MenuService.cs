@@ -20,6 +20,32 @@ namespace RestaurantPosSystem.Application.Services
       _mapper = mapper;
     }
 
+    public async Task<CategoryDto> CreateCategoryAsync(CreateCategoryDto createCategoryDto)
+    {
+      if (createCategoryDto == null)
+      {
+        throw new ArgumentNullException(nameof(createCategoryDto));
+      }
+
+      var name = createCategoryDto.CategoryName.Trim();
+
+      var category = await _menuRepository.GetCategoryByCategoryNameAsync(name);
+
+      if(category != null)
+      {
+        throw new ArgumentException($"Category, {category.CategoryName} already exists.");
+      }
+
+      var newCategory = new Category
+      {
+        CategoryName = name
+      };
+
+      var createdCategory = await _menuRepository.CreateCategoryAsync(newCategory);
+
+      return _mapper.Map<CategoryDto>(createdCategory);
+    }
+
     public async Task<MenuItemDto> CreateMenuItemAsync(CreateMenuItemDto createMenuItemDto)
     {
       if(createMenuItemDto == null)
@@ -128,6 +154,36 @@ namespace RestaurantPosSystem.Application.Services
       var updatedMenuItem = await _menuRepository.UpdateMenuItemAsync(menuItem);
 
       return _mapper.Map<MenuItemDto>(updatedMenuItem);
+    }
+
+    public async Task<CategoryDto?> UpdateCategoryAsync(int categoryId, UpdateCategoryDto updateCategoryDto)
+    {
+      if(updateCategoryDto == null)
+      {
+        throw new ArgumentNullException(nameof(updateCategoryDto));
+      }
+
+      var category = await _menuRepository.GetCategoryByCategoryIdAsync(categoryId);
+
+      if(category == null)
+      {
+        return null;
+      }
+
+      var name = updateCategoryDto.CategoryName.Trim();
+
+      var categoryName = await _menuRepository.GetCategoryByCategoryNameAsync(name);
+
+      if(categoryName != null && category.CategoryId != categoryName.CategoryId)
+      {
+        throw new ArgumentException($"Category, {categoryName.CategoryName} already exists.");
+      }
+
+      category.CategoryName = name;
+
+      var updatedCategory = await _menuRepository.UpdateCategoryAsync(category);
+
+      return _mapper.Map<CategoryDto>(updatedCategory);
     }
 
     public async Task<MenuItemDto?> UpdateMenuItemAsync(int menuItemId, UpdateMenuItemDto updateMenuItemDto)

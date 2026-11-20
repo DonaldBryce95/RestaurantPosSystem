@@ -77,5 +77,26 @@ namespace RestaurantPosSystem.Api.Controllers
 
       return Ok(menuItem);
     }
+
+    [HttpPost("categories")]
+    public async Task <ActionResult<CategoryDto>> CreateCategory(CreateCategoryDto createCategoryDto)
+    {
+      var category = await _menuService.CreateCategoryAsync(createCategoryDto);
+
+      return StatusCode(StatusCodes.Status201Created, category);
+    }
+
+    [HttpPut("categories/{categoryId}")]
+    public async Task<ActionResult<CategoryDto>> UpdateCategory(int categoryId, [FromBody]UpdateCategoryDto updateCategoryDto)
+    {
+      var category = await _menuService.UpdateCategoryAsync(categoryId, updateCategoryDto);
+
+      if(category == null)
+      {
+        return NotFound();
+      }
+
+      return Ok(category);
+    }
   }
 }

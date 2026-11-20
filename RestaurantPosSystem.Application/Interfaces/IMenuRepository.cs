@@ -19,5 +19,11 @@ namespace RestaurantPosSystem.Application.Interfaces
     Task<MenuItem> UpdateMenuItemAsync(MenuItem menuItem);
 
     Task<IEnumerable<MenuItem>> GetAvailableMenuItemsAsync();
+
+    Task<Category?> GetCategoryByCategoryNameAsync(string categoryName);
+
+    Task<Category> CreateCategoryAsync(Category category);
+
+    Task<Category> UpdateCategoryAsync(Category category);
   }
 }

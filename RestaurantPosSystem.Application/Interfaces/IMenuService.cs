@@ -15,5 +15,9 @@ namespace RestaurantPosSystem.Application.Interfaces
     Task<MenuItemDto?> MarkMenuItemAsUnavailableAsync(int menuItemId);
 
     Task<MenuItemDto?> MarkMenuItemAsAvailableAsync(int menuItemId);
+
+    Task<CategoryDto> CreateCategoryAsync(CreateCategoryDto createCategoryDto);
+
+    Task<CategoryDto?> UpdateCategoryAsync(int categoryId, UpdateCategoryDto updateCategoryDto);
   }
 }

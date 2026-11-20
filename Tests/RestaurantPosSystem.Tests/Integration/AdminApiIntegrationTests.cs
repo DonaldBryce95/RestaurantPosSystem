@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using Azure;
-using MassTransit.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using RestaurantPosSystem.Application.Dtos;
@@ -357,6 +356,87 @@ namespace RestaurantPosSystem.Tests.Integration
         updatedMenuItem.ShouldNotBeNull();
         updatedMenuItem.MenuItemStatus.ShouldBe(MenuItemStatus.Available);
       }
+    }
+
+    [Fact]
+    public async Task CreateCategory_ReturnsCreated_WhenDtoIsValid()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var createCategoryDto = new CreateCategoryDto
+      {
+        CategoryName = "Test Drinks"
+      };
+
+      var response = await client.PostAsJsonAsync("/api/admin/categories", createCategoryDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+      var result = await response.Content.ReadFromJsonAsync<CategoryDto>();
+
+      result.ShouldNotBeNull();
+      result.CategoryId.ShouldBeGreaterThan(0);
+      result.CategoryName.ShouldBe("Test Drinks");
+    }
+
+    [Fact]
+    public async Task UpdateCategory_ReturnsNotFound_WhenCategoryDoesntExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var updateCategoryDto = new UpdateCategoryDto
+      {
+        CategoryName = "Kids"
+      };
+
+      var response = await client.PutAsJsonAsync("/api/admin/categories/999", updateCategoryDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task UpdateCategory_ReturnsOk()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      int categoryId;
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var category = await db.Categories.FirstOrDefaultAsync(c => c.CategoryName == "Drinks");
+
+        category.ShouldNotBeNull();
+        categoryId = category.CategoryId;
+      }
+
+      
+      var updateCategoryDto = new UpdateCategoryDto
+      {
+        CategoryName = "Kids Menu"
+      };
+
+      using var client = factory.CreateClient();
+
+      var response = await client.PutAsJsonAsync($"/api/admin/categories/{categoryId}", updateCategoryDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+      var updatedCategory = await response.Content.ReadFromJsonAsync<CategoryDto>();
+
+      updatedCategory.ShouldNotBeNull();
+      updatedCategory.CategoryName.ShouldBe("Kids Menu");
     }
   }
 }

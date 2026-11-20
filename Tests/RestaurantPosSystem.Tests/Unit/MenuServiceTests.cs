@@ -1,6 +1,6 @@
 using AutoMapper;
+using Microsoft.Identity.Client;
 using Moq;
-using NUnit.Framework.Internal.Commands;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Application.Interfaces;
 using RestaurantPosSystem.Application.Services;
@@ -801,6 +801,165 @@ namespace RestaurantPosSystem.Tests.Unit
       menuItem.MenuItemStatus.ShouldBe(MenuItemStatus.Available);
 
       _menuRepositoryMock.Verify(x => x.UpdateMenuItemAsync(menuItem), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateCategoryAsync_ShouldThrowArgumentNullException_WhenDtoIsNull()
+    {
+      await Assert.ThrowsAsync<ArgumentNullException>(() => _menuService.CreateCategoryAsync(null!));
+    }
+
+    [Fact]
+    public async Task CreateCategoryAsync_ShouldThrowArgumentException_WhenCategoryNameExists()
+    {
+      var category = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Sides"
+      };
+
+      var createCategoryDto = new CreateCategoryDto
+      {
+        CategoryName = " Sides "
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryNameAsync("Sides")).ReturnsAsync(category);
+
+      await Assert.ThrowsAsync<ArgumentException>(() => _menuService.CreateCategoryAsync(createCategoryDto));
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryNameAsync("Sides"), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateCategoryAsync_ShouldReturnCategoryDto_WhenDtoIsValid()
+    {
+      var createCategoryDto = new CreateCategoryDto
+      {
+        CategoryName = "Starters"
+      };
+
+      var categoryDto = new CategoryDto
+      {
+        CategoryId = 1,
+        CategoryName = "Starters"
+      };
+
+      var createdCategory = new Category
+      {
+          CategoryId = 1,
+          CategoryName = "Starters"
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryNameAsync("Starters")).ReturnsAsync((Category?) null);
+
+      _mapperMock.Setup(x => x.Map<CategoryDto>(createdCategory)).Returns(categoryDto);
+
+      _menuRepositoryMock.Setup(x => x.CreateCategoryAsync(It.IsAny<Category>())).ReturnsAsync(createdCategory);
+
+      var result = await _menuService.CreateCategoryAsync(createCategoryDto);
+
+      result.ShouldNotBeNull();
+      result.CategoryId.ShouldBe(1);
+      result.CategoryName.ShouldBe("Starters");
+
+      _menuRepositoryMock.Verify(x => x.CreateCategoryAsync(It.IsAny<Category>()), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryNameAsync("Starters"), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateCategoryAsync_ShouldThrowArgumentNullException_WhenDtoIsNull()
+    {
+      var categoryId = 1;
+
+      await Assert.ThrowsAsync<ArgumentNullException>(() => _menuService.UpdateCategoryAsync(categoryId, null!));
+    }
+
+    [Fact]
+    public async Task UpdateCategoryAsync_ShouldReturnNull_WhenCategoryDoesntExist()
+    {
+      var updateCategoryDto = new UpdateCategoryDto
+      {
+        CategoryName = "Sides"
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync((Category?) null);
+
+      var result = await _menuService.UpdateCategoryAsync(1, updateCategoryDto);
+
+      result.ShouldBeNull();
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateCategoryAsync_ShouldThrowArgumentException_WhenCategoryNameAlreadyExists()
+    {
+      var updateCategoryDto = new UpdateCategoryDto
+      {
+        CategoryName = "Drinks"
+      };
+
+      var category1 = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters"
+      };
+
+      var category2 = new Category
+      {
+        CategoryId = 2,
+        CategoryName = "Drinks"
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category1);
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryNameAsync("Drinks")).ReturnsAsync(category2);
+
+      await Assert.ThrowsAsync<ArgumentException>(() => _menuService.UpdateCategoryAsync(1, updateCategoryDto));
+
+      _menuRepositoryMock.Verify(x => x.UpdateCategoryAsync(It.IsAny<Category>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task UpdateCategoryAsync_ShouldReturnCategoryDto_WhenDataIsValid()
+    {
+      var updateCategoryDto = new UpdateCategoryDto
+      {
+        CategoryName = "Drinks"
+      };
+
+      var category = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters"
+      };
+
+      var categoryDto = new CategoryDto
+      {
+        CategoryId = 1,
+        CategoryName = "Drinks"
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryNameAsync("Drinks")).ReturnsAsync((Category?) null);
+
+      _menuRepositoryMock.Setup(x => x.UpdateCategoryAsync(It.IsAny<Category>())).ReturnsAsync(category);
+
+      _mapperMock.Setup(x => x.Map<CategoryDto>(category)).Returns(categoryDto);
+
+      var result = await _menuService.UpdateCategoryAsync(1, updateCategoryDto);
+
+      result.ShouldNotBeNull();
+      result.CategoryId.ShouldBe(1);
+      result.CategoryName.ShouldBe("Drinks");
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryNameAsync("Drinks"), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.UpdateCategoryAsync(It.IsAny<Category>()), Times.Once);
     }
   }
 }
