@@ -1,5 +1,3 @@
-using System.Numerics;
-using System.Security;
 using AutoMapper;
 using Moq;
 using RestaurantPosSystem.Application.Dtos;
@@ -134,7 +132,6 @@ namespace RestaurantPosSystem.Tests.Unit
         MenuItemId = 1,
         MenuItemName = "Soup Of The Day",
         UnitPrice = 9.99m,
-        InventoryItemId = 1,
       };
 
       var inventoryItem = new InventoryItem
@@ -173,8 +170,7 @@ namespace RestaurantPosSystem.Tests.Unit
       {
         MenuItemId = 1,
         MenuItemName = "Soup Of The Day",
-        UnitPrice = 9.99m,
-        InventoryItemId = 1
+        UnitPrice = 9.99m
       };
 
       var inventoryItem = new InventoryItem
@@ -241,7 +237,6 @@ namespace RestaurantPosSystem.Tests.Unit
       {
         MenuItemId = 1,
         MenuItemName = "Soup Of The Day",
-        InventoryItemId = 1,
         UnitPrice = 9.99m
       };
 

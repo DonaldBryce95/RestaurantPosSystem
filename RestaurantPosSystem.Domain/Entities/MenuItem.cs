@@ -14,8 +14,6 @@ namespace RestaurantPosSystem.Domain.Entities
 
     public decimal UnitPrice { get; set; }
 
-    public int InventoryItemId { get; set; }
-
     public InventoryItem? InventoryItem { get; set; }
 
     public MenuItemStatus MenuItemStatus { get; set; } = MenuItemStatus.Available;
