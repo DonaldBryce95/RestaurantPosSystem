@@ -188,18 +188,5 @@ namespace RestaurantPosSystem.Api.Controllers
 
       return Ok(item);
     }
-
-    [HttpDelete("inventoryItems/{inventoryItemId}")]
-    public async Task<ActionResult> DeleteInventoryItem(int inventoryItemId)
-    {
-      var result = await _inventoryService.DeleteInventoryItemAsync(inventoryItemId);
-
-      if (!result)
-      {
-        return NotFound();
-      }
-
-      return NoContent();
-    }
   }
 }

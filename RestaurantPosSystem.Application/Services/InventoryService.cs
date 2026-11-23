@@ -16,11 +16,6 @@ namespace RestaurantPosSystem.Application.Services
       _mapper = mapper;
     }
 
-    public async Task<bool> DeleteInventoryItemAsync(int inventoryItemId)
-    {
-      return await _inventoryRepository.DeleteInventoryItemAsync(inventoryItemId);
-    }
-
     public async Task<IEnumerable<InventoryItemDto>> GetAllInventoryItemsAsync()
     {
       var inventoryItems = await _inventoryRepository.GetAllInventoryItemsAsync();

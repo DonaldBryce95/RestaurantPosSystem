@@ -47,35 +47,6 @@ function AdminMenuItems() {
 
     getInventoryItems()
   }, [])
-
-  const handleDelete = async (inventoryitemId: number ) => {
-    setInventoryItemError("")
-    const token = localStorage.getItem("token")
-    try 
-    {
-      const response = await fetch(`http://localhost:5056/api/admin/inventoryItems/${inventoryitemId}`, 
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      )
-
-      if (!response.ok) {
-        setInventoryItemError("Unable to delete menu item.")
-        return
-      }
-
-      setInventoryItems(prev =>
-        prev.filter(item => item.inventoryItemId !== inventoryitemId)
-      )
-    }
-    catch 
-    {
-      setInventoryItemError("Unable to connect to server.")
-    }
-  }
   return (
     <div className="admin-menuitems-page">
       {inventoryItemError && <p>{inventoryItemError}</p>}
@@ -93,7 +64,7 @@ function AdminMenuItems() {
             <th>Description</th>
             <th>Price</th>
             <th>Stock</th>
-            <th>Actions</th>
+            <th>Edit</th>
           </tr>
         </thead>
         <tbody>
@@ -106,9 +77,6 @@ function AdminMenuItems() {
               <td>
                 <button onClick={() => navigate(`/admin-menuitems/edit/${item.inventoryItemId}`)}>
                   Edit
-                </button>
-                <button onClick={() => handleDelete(item.inventoryItemId)}>
-                  Delete
                 </button>
               </td>
             </tr>
