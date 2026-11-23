@@ -76,10 +76,14 @@ function Menu() {
   useEffect(() => {
     const getOrder = async () => {
       setOrderError("")
+      const token = localStorage.getItem("token")
       try
       {
-        const response = await fetch(`http://localhost:5056/api/orders/table/${tableId}`         
-        )
+        const response = await fetch(`http://localhost:5056/api/orders/table/${tableId}`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
         if(!response.ok)
         {
@@ -107,10 +111,14 @@ function Menu() {
   useEffect(() => {
     const getCategories = async () => {
       setCategoryError("")
+      const token = localStorage.getItem("token")
       try
       {
-        const response = await fetch(`http://localhost:5056/api/menu/categories`         
-        )
+        const response = await fetch(`http://localhost:5056/api/menu/categories`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
         if(!response.ok)
         {
@@ -135,10 +143,14 @@ function Menu() {
 
   const getMenuItemsByCategory = async (categoryId: number) => {
     setCategoryError("")
+    const token = localStorage.getItem("token")
     try
     {
-      const response = await fetch(`http://localhost:5056/api/menu/categories/${categoryId}/items`
-      )
+      const response = await fetch(`http://localhost:5056/api/menu/categories/${categoryId}/items`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
 
       if(!response.ok)
       {
@@ -159,13 +171,16 @@ function Menu() {
 
   const addItemToOrder = async (orderId: number, menuItemId: number) => {
     setOrderSuccess("");
+    const token = localStorage.getItem("token")
     try
     {
       const response = await fetch(`http://localhost:5056/api/orders/${orderId}/items/${menuItemId}`,
         {
-          method: 'POST'
-        }
-      )
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
       if(!response.ok)
       {
@@ -187,13 +202,16 @@ function Menu() {
   setOrderError("");
   setOrderSuccess("");
   setSendingOrder(true);
+  const token = localStorage.getItem("token")
   try {
     const response = await fetch(
       `http://localhost:5056/api/orders/${orderId}/send-to-kitchen`,
       {
-        method: "POST"
-      }
-    );
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
 
     if (!response.ok) {
       setOrderError("Unable to send order to kitchen.");
@@ -218,11 +236,15 @@ function Menu() {
 }
 
 const markItemAsServed = async (orderItemId: number) => {
+  const token = localStorage.getItem("token")
   try {
     const response = await fetch(
       `http://localhost:5056/api/orders/order-items/${orderItemId}/served`,
       {
-        method: "PUT"
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       }
     );
 
@@ -251,13 +273,16 @@ const markItemAsServed = async (orderItemId: number) => {
 
 const completeOrder = async (orderId: number) => {
   setOrderError("");
+  const token = localStorage.getItem("token")
   try {
     const response = await fetch(
       `http://localhost:5056/api/orders/${orderId}/complete`,
       {
-        method: "POST"
-      }
-    );
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
 
     if (!response.ok) {
       const error = await response.json();
@@ -283,7 +308,7 @@ const completeOrder = async (orderId: number) => {
       <p>Total Paid: {payment.total.toFixed(2)}</p>
       <h3>Thank you for dining with us!</h3>
 
-      <button onClick={() => navigate("/")}>
+      <button onClick={() => navigate("/floor-plan")}>
         Return to Floor Plan
       </button>
     </div>
@@ -293,7 +318,8 @@ const completeOrder = async (orderId: number) => {
     <div className="menu-page">
 
       <div className="menu-content">
-        <h1>Menu Page - {tableId}</h1>
+        <h1 className="menu-heading">Menu</h1>
+        <p className="table-heading">Table {tableId}</p>
         {orderError && <p>{orderError}</p>}
         {orderSuccess && <p className="success-message">{orderSuccess}</p>}
         {categoryError && <p>{categoryError}</p>}

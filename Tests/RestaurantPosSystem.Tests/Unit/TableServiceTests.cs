@@ -192,5 +192,193 @@ namespace RestaurantPosSystem.Tests.Unit
 
       _mapperMock.Verify(x => x.Map<TableDto>(table), Times.Once);
     }
+
+    [Fact]
+    public async Task CreateTableAsync_ShouldThrowArgumentNullException_WhenDtoIsNull()
+    {
+      await Assert.ThrowsAsync<ArgumentNullException>(() => _tableService.CreateTableAsync(null!));
+    }
+
+    [Fact]
+    public async Task CreateTableAsync_ShouldReturnTableDto_WhenDataIsValid()
+    {
+      var createTableDto = new CreateTableDto
+      {
+        Capacity = 4
+      };
+
+      var table = new Table
+      {
+        TableId = 1,
+        TableStatus = TableStatus.Available,
+        Capacity = createTableDto.Capacity
+      };
+
+      _tableRepositoryMock.Setup(r => r.CreateTableAsync(It.IsAny<Table>())).ReturnsAsync(table);
+
+      _mapperMock.Setup(m => m.Map<TableDto>(It.IsAny<Table>())).Returns(new TableDto
+      {
+        TableId = 1,
+        Capacity = 4,
+        TableStatus = TableStatus.Available
+      });
+
+      var result = await _tableService.CreateTableAsync(createTableDto);
+
+      result.TableId.ShouldBe(1);
+      result.Capacity.ShouldBe(4);
+      result.TableStatus.ShouldBe(TableStatus.Available);
+
+      _tableRepositoryMock.Verify(r => r.CreateTableAsync(It.Is<Table>(t => t.Capacity == 4 && t.TableStatus == TableStatus.Available)), Times.Once);
+
+      _mapperMock.Verify(m => m.Map<TableDto>(It.IsAny<Table>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateTableAsync_ShouldThrowArgumentNullException_WhenDtoIsNull()
+    {
+      int tableId = 1;
+
+      await Assert.ThrowsAsync<ArgumentNullException>(() => _tableService.UpdateTableAsync(tableId, null!));
+    }
+
+    [Fact]
+    public async Task UpdateTableAsync_ReturnsNull_WhenTableDoesntExist()
+    {
+      var updateTableDto = new UpdateTableDto
+      {
+        Capacity = 5
+      };
+
+      _tableRepositoryMock.Setup(x => x.GetTableByTableIdAsync(1)).ReturnsAsync((Table?) null);
+
+      var result = await _tableService.UpdateTableAsync(1, updateTableDto);
+
+      result.ShouldBeNull();
+
+      _tableRepositoryMock.Verify(x => x.GetTableByTableIdAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateTableAsync_ShouldReturnDto_WhenDataIsValid()
+    {
+      var updateTableDto = new UpdateTableDto
+      {
+        Capacity = 5
+      };
+
+      var table = new Table
+      {
+        TableId = 1,
+        Capacity = 4,
+        TableStatus = TableStatus.Available
+      };
+
+      var tableDto = new TableDto
+      {
+        TableId = 1,
+        TableStatus = TableStatus.Available,
+        Capacity = 5
+      };
+
+      _tableRepositoryMock.Setup(x => x.GetTableByTableIdAsync(1)).ReturnsAsync(table);
+
+      _tableRepositoryMock.Setup(x => x.UpdateTableAsync(It.IsAny<Table>())).ReturnsAsync(table);
+
+      _mapperMock.Setup(x => x.Map<TableDto>(It.IsAny<Table>())).Returns(tableDto);
+
+      var result = await _tableService.UpdateTableAsync(1, updateTableDto);
+
+      result.ShouldNotBeNull();
+      result.TableId.ShouldBe(1);
+      result.Capacity.ShouldBe(5);
+      result.TableStatus.ShouldBe(TableStatus.Available);
+
+      _tableRepositoryMock.Verify(x => x.GetTableByTableIdAsync(1), Times.Once);
+
+      _mapperMock.Verify(x => x.Map<TableDto>(It.IsAny<Table>()), Times.Once);
+
+      _tableRepositoryMock.Verify(x => x.UpdateTableAsync(It.Is<Table>(t => t.TableId == 1 && t.Capacity == 5 && t.TableStatus == TableStatus.Available)), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteTableAsync_ShouldReturnFalse_WhenTableDoesntExist()
+    {
+      _tableRepositoryMock.Setup(x => x.GetTableByTableIdAsync(1)).ReturnsAsync((Table?) null);
+
+      var result = await _tableService.DeleteTableAsync(1);
+
+      result.ShouldBeFalse();
+
+      _tableRepositoryMock.Verify(x => x.DeleteTableAsync(It.IsAny<Table>()),Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteTableAsync_ShouldThrowInvalidOperationException_WhenTableIsOccupied()
+    {
+      var table = new Table
+      {
+        TableId = 1,
+        TableStatus = TableStatus.Occupied
+      };
+
+      _tableRepositoryMock.Setup(x => x.GetTableByTableIdAsync(1)).ReturnsAsync(table);
+
+      await Assert.ThrowsAsync<InvalidOperationException>(() => _tableService.DeleteTableAsync(1));
+
+      _tableRepositoryMock.Verify(x => x.GetTableByTableIdAsync(1), Times.Once);
+
+      _tableRepositoryMock.Verify(x => x.DeleteTableAsync(It.IsAny<Table>()),Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteTableAsync_ShouldThrowInvalidOperationException_WhenTableHasOrders()
+    {
+
+      var order = new Order
+      {
+        OrderId = 1,
+      };
+
+      var table = new Table
+      {
+        TableId = 1,
+        TableStatus = TableStatus.Available,
+        Orders = new List<Order>
+        {
+          order
+        }
+      };
+
+      _tableRepositoryMock.Setup(x => x.GetTableByTableIdAsync(1)).ReturnsAsync(table);
+
+      await Assert.ThrowsAsync<InvalidOperationException>(() => _tableService.DeleteTableAsync(1));
+
+      _tableRepositoryMock.Verify(x => x.GetTableByTableIdAsync(1), Times.Once);
+
+      _tableRepositoryMock.Verify(x => x.DeleteTableAsync(It.IsAny<Table>()),Times.Never);
+    }
+
+    [Fact]
+    public async Task DeleteTableAsync_ReturnsTrue_WhenDataIsValid()
+    {
+      var table = new Table
+      {
+        TableId = 1,
+        TableStatus = TableStatus.Available,
+      };
+
+      _tableRepositoryMock.Setup(x => x.GetTableByTableIdAsync(1)).ReturnsAsync(table);
+
+      _tableRepositoryMock.Setup(x => x.DeleteTableAsync(It.IsAny<Table>())).ReturnsAsync(true);
+
+      var result = await _tableService.DeleteTableAsync(1);
+
+      result.ShouldBeTrue();
+
+      _tableRepositoryMock.Verify(x => x.GetTableByTableIdAsync(1), Times.Once);
+
+      _tableRepositoryMock.Verify(x => x.DeleteTableAsync(It.IsAny<Table>()),Times.Once);
+    }
   } 
 }

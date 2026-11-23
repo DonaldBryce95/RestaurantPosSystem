@@ -1,0 +1,90 @@
+.edit-inventory-page {
+  padding: 35px 45px;
+  min-height: 100vh;
+  background-color: #303632;
+  color: #F5F2EC;
+}
+
+.edit-inventory-page h1 {
+  color: #D6D0C5;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+  margin: 0 0 35px 0;
+}
+
+.edit-inventory-card {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 30px;
+  background-color: #C8C3B9;
+  border: 1px solid #AAA59B;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  color: #303632;
+}
+
+.edit-inventory-card h2 {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  font-weight: 500;
+  margin: 0 0 25px 0;
+}
+
+.edit-inventory-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.edit-inventory-field label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.edit-inventory-field input,
+.edit-inventory-field textarea {
+  padding: 12px;
+  border: 1px solid #AAA59B;
+  border-radius: 6px;
+  background-color: #F5F2EC;
+  color: #303632;
+  font-family: inherit;
+  font-size: 15px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.edit-inventory-field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.edit-inventory-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.edit-inventory-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.edit-inventory-actions button {
+  padding: 10px 18px;
+  border: 1px solid #303632;
+  border-radius: 6px;
+  background-color: #303632;
+  color: #F5F2EC;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s ease;
+}
+
+.edit-inventory-actions button:hover {
+  background-color: #505650;
+}

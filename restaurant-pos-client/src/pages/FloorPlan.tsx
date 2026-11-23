@@ -18,12 +18,14 @@ function FloorPlan(){
 
   const assignTable = async (tableId: number) => {
     setTableError("")
+    const token = localStorage.getItem("token")
     try
     {
       const response = await fetch('http://localhost:5056/api/tables', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
           tableId: tableId
@@ -57,10 +59,14 @@ function FloorPlan(){
   useEffect(() => {
     const getTables = async () => {
       setTableError("")
+      const token = localStorage.getItem("token")
       try
       {
-        const response = await fetch('http://localhost:5056/api/tables'      
-        )
+        const response = await fetch('http://localhost:5056/api/tables', {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
         if(!response.ok)
         {
@@ -80,24 +86,58 @@ function FloorPlan(){
     getTables()
   }, []);
   return(
-    <div className="floor-plan-page">
-      <h1>Floor Plan</h1>
+    <div className="floor-plan-page" onClick={() => setSelectedTableId(null)}>
+      <div className='floor-plan-header'>
+        <h1>Floor Plan</h1>
+      </div>
 
       {tableError && <p>{tableError}</p>}
 
       <div className="floor-plan-container">
-        {tables.map(table => (
-          <RestaurantTable
-          key={table.tableId}
-          tableId={table.tableId}
-          capacity={table.capacity}
-          tableStatus={table.tableStatus}
-          selectedTableId={selectedTableId}
-          onClick={() => setSelectedTableId(table.tableId)}
-          onAssign={() => assignTable(table.tableId)}
-          onViewMenu={() => navigate(`/menu/${table.tableId}`)}
-          />
-        ))}
+        <div className="four-seater-row">
+          {tables.filter(table => table.capacity === 4).map(table => (
+            <RestaurantTable
+              key={table.tableId}
+              tableId={table.tableId}
+              capacity={table.capacity}
+              tableStatus={table.tableStatus}
+              selectedTableId={selectedTableId}
+              onClick={() => setSelectedTableId(table.tableId)}
+              onAssign={() => assignTable(table.tableId)}
+              onViewMenu={() => navigate(`/menu/${table.tableId}`)}
+            />
+          ))}
+        </div>
+
+        <div className="six-seater-row">
+          {tables.filter(table => table.capacity === 6).map(table => (
+            <RestaurantTable
+              key={table.tableId}
+              tableId={table.tableId}
+              capacity={table.capacity}
+              tableStatus={table.tableStatus}
+              selectedTableId={selectedTableId}
+              onClick={() => setSelectedTableId(table.tableId)}
+              onAssign={() => assignTable(table.tableId)}
+              onViewMenu={() => navigate(`/menu/${table.tableId}`)}
+            />
+          ))}
+        </div>
+
+        <div className="two-seater-row">
+          {tables.filter(table => table.capacity === 2).map(table => (
+            <RestaurantTable
+              key={table.tableId}
+              tableId={table.tableId}
+              capacity={table.capacity}
+              tableStatus={table.tableStatus}
+              selectedTableId={selectedTableId}
+              onClick={() => setSelectedTableId(table.tableId)}
+              onAssign={() => assignTable(table.tableId)}
+              onViewMenu={() => navigate(`/menu/${table.tableId}`)}
+            />
+          ))}
+        </div>
       </div>
     </div>
   )

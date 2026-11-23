@@ -33,10 +33,14 @@ function Kitchen() {
   useEffect(() => {
     const getOrders = async () => {
       setOrderError("")
+      const token = localStorage.getItem("token")
       try
       {
-        const response = await fetch(`http://localhost:5056/api/kitchen/order-items/preparing`
-        )
+        const response = await fetch(`http://localhost:5056/api/kitchen/order-items/preparing`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
         if(!response.ok)
         {
@@ -62,13 +66,16 @@ function Kitchen() {
 
   const markItemReady = async (orderItemId: number) => {
     setUpdatingItemId(orderItemId)
+    const token = localStorage.getItem("token")
     try
     {
       const response = await fetch(`http://localhost:5056/api/kitchen/order-items/${orderItemId}/ready`,
         {
-          method: "PUT"
-        }
-      )
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
       if(!response.ok)
       {

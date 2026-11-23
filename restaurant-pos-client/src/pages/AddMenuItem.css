@@ -1,0 +1,87 @@
+
+.add-menuitem-page {
+    min-height: 100vh;
+    padding: 35px 45px;
+    background-color: #303632;
+    color: #F5F2EC;
+}
+
+.add-menuitem-page h1 {
+    color: #D6D0C5;
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: 500;
+    margin-bottom: 35px;
+}
+
+.add-menuitem-card {
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 35px;
+    background-color: #C8C3B9;
+    border: 1px solid #AAA59B;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.add-menuitem-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 22px;
+}
+
+.add-menuitem-field label {
+    color: #303632;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.add-menuitem-field input,
+.add-menuitem-field textarea,
+.add-menuitem-field select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #AAA59B;
+    border-radius: 6px;
+    background-color: #F5F2EC;
+    color: #303632;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.add-menuitem-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.add-menuitem-field input:focus,
+.add-menuitem-field textarea:focus,
+.add-menuitem-field select:focus {
+    outline: 2px solid #505650;
+    border-color: #505650;
+}
+
+.add-menuitem-card button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: 1px solid #303632;
+    border-radius: 6px;
+    background-color: #505650;
+    color: #F5F2EC;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.add-menuitem-card button:hover {
+    background-color: #303632;
+}
+
+.add-menuitem-page > p {
+    color: #F5A6A6;
+    margin-bottom: 15px;
+}

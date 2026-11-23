@@ -43,6 +43,43 @@ namespace RestaurantPosSystem.Application.Services
       return _mapper.Map<OrderDto>(newOrder);
     }
 
+    public async Task<TableDto> CreateTableAsync(CreateTableDto createTableDto)
+    {
+      if(createTableDto == null)
+      {
+        throw new ArgumentNullException(nameof(createTableDto));
+      }
+
+      var table = new Table
+      {
+        TableStatus = TableStatus.Available,
+        Capacity = createTableDto.Capacity
+      };
+
+      var createdTable = await _tableRepository.CreateTableAsync(table);
+
+      return _mapper.Map<TableDto>(createdTable);
+    }
+
+    public async Task<bool> DeleteTableAsync(int tableId)
+    {
+      var table = await _tableRepository.GetTableByTableIdAsync(tableId);
+
+      if(table == null)
+      {
+        return false;
+      }
+
+      if(table.TableStatus == TableStatus.Occupied || table.Orders.Any())
+      {
+        throw new InvalidOperationException("Unable to delete table because it's occupied or has existing orders.");
+      }
+
+      var result = await _tableRepository.DeleteTableAsync(table);
+
+      return result;
+    }
+
     public async Task<IEnumerable<TableDto>> GetAllTablesAsync()
     {
       var tables = await _tableRepository.GetAllTablesAsync();
@@ -60,6 +97,27 @@ namespace RestaurantPosSystem.Application.Services
       }
 
       return _mapper.Map<TableDto>(table);
+    }
+
+    public async Task<TableDto?> UpdateTableAsync(int tableId, UpdateTableDto updateTableDto)
+    {
+      if(updateTableDto == null)
+      {
+        throw new ArgumentNullException(nameof(updateTableDto));
+      }
+      
+      var existingTable = await _tableRepository.GetTableByTableIdAsync(tableId);
+
+      if (existingTable == null)
+      {
+        return null;
+      }
+
+      existingTable.Capacity = updateTableDto.Capacity;
+
+      var updatedTable = await _tableRepository.UpdateTableAsync(existingTable);
+
+      return _mapper.Map<TableDto>(updatedTable);
     }
   }
 }

@@ -16,11 +16,35 @@ namespace RestaurantPosSystem.Application.Services
       _mapper = mapper;
     }
 
-    public async Task<InventoryItemDto?> UpdateStockQuantityAsync(int inventoryItemId, UpdateStockQuantityDto updateStockQuantityDto)
+    public async Task<bool> DeleteInventoryItemAsync(int inventoryItemId)
     {
-      if(updateStockQuantityDto == null)
+      return await _inventoryRepository.DeleteInventoryItemAsync(inventoryItemId);
+    }
+
+    public async Task<IEnumerable<InventoryItemDto>> GetAllInventoryItemsAsync()
+    {
+      var inventoryItems = await _inventoryRepository.GetAllInventoryItemsAsync();
+
+      return _mapper.Map<IEnumerable<InventoryItemDto>>(inventoryItems);
+    }
+
+    public async Task<InventoryItemDto?> GetInventoryItemByIdAsync(int inventoryItemId)
+    {
+      var item = await _inventoryRepository.GetInventoryItemByIdAsync(inventoryItemId);
+
+      if(item == null)
       {
-        throw new ArgumentNullException(nameof(updateStockQuantityDto));
+        return null;
+      }
+
+      return _mapper.Map<InventoryItemDto>(item);
+    }
+
+    public async Task<InventoryItemDto?> UpdateInventoryItemAsync(int inventoryItemId, UpdateInventoryItemDto updateInventoryItemDto)
+    {
+      if(updateInventoryItemDto == null)
+      {
+        throw new ArgumentNullException(nameof(updateInventoryItemDto));
       }
 
       var existingInventoryItem = await _inventoryRepository.GetInventoryItemByIdAsync(inventoryItemId);
@@ -30,11 +54,18 @@ namespace RestaurantPosSystem.Application.Services
         return null;
       }
 
-      existingInventoryItem.StockQuantity = updateStockQuantityDto.StockQuantity;
+      existingInventoryItem.StockQuantity = updateInventoryItemDto.StockQuantity;
+
+      existingInventoryItem.MenuItem!.Description = updateInventoryItemDto.Description;
+
+      existingInventoryItem.MenuItem.MenuItemName = updateInventoryItemDto.MenuItemName;
+
+      existingInventoryItem.MenuItem.UnitPrice = updateInventoryItemDto.UnitPrice;
+
 
       var updatedInventoryItem = await _inventoryRepository.UpdateInventoryItemAsync(existingInventoryItem);
 
-      return _mapper.Map<InventoryItemDto>(existingInventoryItem);
+      return _mapper.Map<InventoryItemDto>(updatedInventoryItem);
     }
   }
 }

@@ -1,18 +1,40 @@
 nav {
     display: flex;
     align-items: center;
-    gap: 30px;
-    padding: 18px 30px;
-    background-color: #1e293b;
+    gap: 20px;
+    padding: 18px 45px;
+    background-color: #C8C3B9;
+    border-bottom: 1px solid #AAA59B;
 }
 
 nav a {
-    color: white;
+    color: #303632;
     text-decoration: none;
-    font-size: 16px;
-    font-weight: 500;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 7px;
+    transition: background-color 0.2s ease;
 }
 
 nav a:hover {
-    color: #38bdf8;
+    background-color: #AAA59B;
+}
+
+nav button {
+    margin-left: auto;
+    color: #303632;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+nav button:hover {
+    background-color: #AAA59B;
 }

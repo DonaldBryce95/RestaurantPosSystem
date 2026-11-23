@@ -14,6 +14,24 @@ namespace RestaurantPosSystem.Infrastructure.Repositories
       _dbContext = dbContext;
     }
 
+    public async Task<Table> CreateTableAsync(Table table)
+    {
+      await _dbContext.Tables.AddAsync(table);
+
+      await _dbContext.SaveChangesAsync();
+
+      return table;
+    }
+
+    public async Task<bool> DeleteTableAsync(Table table)
+    {
+      _dbContext.Tables.Remove(table);
+
+      await _dbContext.SaveChangesAsync();
+
+      return true;
+    }
+
     public async Task<IEnumerable<Table>> GetAllTablesAsync()
     {
       return await _dbContext.Tables.AsNoTracking().ToListAsync();
@@ -21,12 +39,21 @@ namespace RestaurantPosSystem.Infrastructure.Repositories
 
     public async Task<Table?> GetTableByTableIdAsync(int tableId)
     {
-      return await _dbContext.Tables.FirstOrDefaultAsync(t => t.TableId == tableId);
+      return await _dbContext.Tables.Include(t => t.Orders).FirstOrDefaultAsync(t => t.TableId == tableId);
     }
 
     public async Task SaveChangesAsync()
     {
       await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task<Table> UpdateTableAsync(Table table)
+    {
+      _dbContext.Tables.Update(table);
+
+      await _dbContext.SaveChangesAsync();
+
+      return table;
     }
   }
 }

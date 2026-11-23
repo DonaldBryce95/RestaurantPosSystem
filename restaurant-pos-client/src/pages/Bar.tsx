@@ -33,10 +33,14 @@ function Bar() {
   useEffect(() => {
     const getDrinkOrders = async () => {
       setOrderError("")
+      const token = localStorage.getItem("token")
       try
       {
-        const response = await fetch(`http://localhost:5056/api/bar/drinks/preparing`
-        )
+        const response = await fetch(`http://localhost:5056/api/bar/drinks/preparing`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
         if(!response.ok)
         {
@@ -63,13 +67,16 @@ function Bar() {
 
   const markItemReady = async (orderItemId: number) => {
     setUpdatingItemId(orderItemId)
+    const token = localStorage.getItem("token")
     try
     {
       const response = await fetch(`http://localhost:5056/api/bar/order-items/${orderItemId}/ready`,
         {
-          method: "PUT"
-        }
-      )
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
       if(!response.ok)
       {

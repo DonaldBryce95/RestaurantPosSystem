@@ -14,13 +14,37 @@ function RestaurantTable({ tableId, capacity, tableStatus, onClick, selectedTabl
 
   const tableColor = tableStatus === 0 ? "available" : "occupied";
   return (
-    <div className="table-layout" onClick={onClick}>
-      <div className="chair chair-top"></div>
-      <div className="chair chair-right"></div>
-      <div className="chair chair-bottom"></div>
-      <div className="chair chair-left"></div>
+    <div 
+      className={`table-layout ${capacity === 6 ? "six-seater-layout" : ""}`} 
+      onClick={(event) => {
+        event.stopPropagation(); 
+        onClick();
+      }}
+    >
+      {capacity === 6 ? (
+        <>
+          <div className="chair chair-top"></div>
+          <div className="chair chair-bottom"></div>
+          <div className="chair chair-left-top"></div>
+          <div className="chair chair-left-bottom"></div>
+          <div className="chair chair-right-top"></div>
+          <div className="chair chair-right-bottom"></div>
+        </>
+        ) : capacity === 2 ? (
+          <>
+            <div className="chair chair-top"></div>
+            <div className="chair chair-bottom"></div>
+          </>
+        ) : (
+          <>
+            <div className="chair chair-top"></div>
+            <div className="chair chair-right"></div>
+            <div className="chair chair-bottom"></div>
+            <div className="chair chair-left"></div>
+          </>
+        )}
 
-      <div className={`table-round ${tableColor}`}>
+      <div className={`table-round ${tableColor} ${capacity === 6 ? "six-seater" : ""}`}>
         <span>Table {tableId}</span>
         <span>{capacity} Seats</span>
       </div>

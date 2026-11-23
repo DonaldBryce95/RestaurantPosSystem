@@ -530,5 +530,115 @@ namespace RestaurantPosSystem.Tests.Integration
 
       response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
+
+    [Fact]
+    public async Task CreateTable_ReturnsCreated_WhenDataIsValid()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var createTableDto = new CreateTableDto
+      {
+        Capacity = 4
+      };
+
+      var response = await client.PostAsJsonAsync("/api/admin/table", createTableDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+      var table = await response.Content.ReadFromJsonAsync<TableDto>();
+
+      response.Headers.Location.ShouldNotBeNull();
+
+      table.ShouldNotBeNull();
+      table.Capacity.ShouldBe(4);
+      table.TableStatus.ShouldBe(TableStatus.Available);
+      table.TableId.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public async Task UpdateTable_ReturnsNotFound_WhenTableDoesntExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var updateTableDto = new UpdateTableDto
+      {
+        Capacity = 4
+      };
+
+      var response = await client.PutAsJsonAsync("/api/admin/table/999", updateTableDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task UpdateTable_ReturnsOk_WhenDataIsValid()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      var updateTableDto = new UpdateTableDto
+      {
+        Capacity = 5
+      };
+
+      using var client = factory.CreateClient();
+
+      var response = await client.PutAsJsonAsync("/api/admin/table/1", updateTableDto);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+      var table = await response.Content.ReadFromJsonAsync<TableDto>();
+
+      table.ShouldNotBeNull();
+      table.TableId.ShouldBe(1);
+      table.Capacity.ShouldBe(5);
+      table.TableStatus.ShouldBe(TableStatus.Available);
+    }
+
+    [Fact]
+    public async Task DeleteTable_ReturnsNotFound_WhenTableDoesntExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var response = await client.DeleteAsync("/api/admin/table/999");
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ReturnsNoContent_WhenDataIsValid()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var response = await client.DeleteAsync("/api/admin/table/1");
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var tableExists = await db.Tables.AnyAsync(t => t.TableId == 1);
+
+        tableExists.ShouldBeFalse();
+      }
+    }
   }
 }

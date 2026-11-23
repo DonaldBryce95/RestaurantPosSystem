@@ -8,5 +8,9 @@ namespace RestaurantPosSystem.Application.Interfaces
     Task<InventoryItem?> GetInventoryItemByIdAsync(int inventoryItemId);
 
     Task<InventoryItem> UpdateInventoryItemAsync(InventoryItem inventoryItem);
+
+    Task<IEnumerable<InventoryItem>> GetAllInventoryItemsAsync();
+
+    Task<bool> DeleteInventoryItemAsync(int inventoryItemId);
   }
 }

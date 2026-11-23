@@ -8,9 +8,9 @@ namespace RestaurantPosSystem.Application.Mappings
   {
     public InventoryProfile()
     {
-      CreateMap<InventoryItem, InventoryItemDto>();
+      CreateMap<InventoryItem, InventoryItemDto>().ForMember(dest => dest.MenuItemName, opt => opt.MapFrom(src => src.MenuItem!.MenuItemName)).ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.MenuItem!.Description)).ForMember(dest => dest.UnitPrice, opt => opt.MapFrom(src => src.MenuItem!.UnitPrice));
 
-      CreateMap<UpdateStockQuantityDto, InventoryItem>();
+      CreateMap<UpdateInventoryItemDto, InventoryItem>();
     }
   }
 }

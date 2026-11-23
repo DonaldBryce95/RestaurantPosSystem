@@ -1,60 +1,72 @@
 .table-layout {
     position: relative;
-    width: 160px;
+    width: 180px;
     height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .table-round {
     position: absolute;
-    width: 100px;
-    height: 100px;
-    background-color: #22c55e;
-    border-radius: 50%;
-    top: 30px;
-    left: 30px;
+    width: 110px;
+    height: 85px;
+    top: 37px;
+    left: 35px;
+    border-radius: 14px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 5px;
+
     color: white;
-    font-weight: bold;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.table-layout:hover .table-round {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 16px rgba(0, 0, 0, 0.16);
 }
 
 .chair {
     position: absolute;
-    width: 30px;
-    height: 30px;
-    background-color: #64748b;
-    border-radius: 6px;
+    width: 27px;
+    height: 27px;
+    background-color: #686D68;
+    border: 1px solid #505650;
+    border-radius: 7px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
 }
-
 .chair-top {
-    top: 0;
-    left: 65px;
+    top: 5px;
+    left: 77px;
 }
 
 .chair-bottom {
-    bottom: 0;
-    left: 65px;
+    bottom: 5px;
+    left: 77px;
 }
 
 .chair-left {
     left: 0;
-    top: 65px;
+    top: 67px;
 }
 
 .chair-right {
     right: 0;
-    top: 65px;
+    top: 67px;
 }
 
 .available {
-    background-color: #22c55e;
+    background-color: #527D63;
 }
 
 .occupied {
-    background-color: #ef4444;
+    background-color: #B85C50;
 }
 
 .table-popup {
@@ -62,22 +74,23 @@
     top: 50%;
     left: 100%;
     margin-left: 12px;
+    transform: translateY(-50%);
     z-index: 10;
 
     background-color: white;
     padding: 12px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
     border: 1px solid #e2e8f0;
-    min-width: 130px;
+    min-width: 140px;
 }
 
 .table-popup button {
     width: 100%;
     padding: 10px 14px;
     border: none;
-    border-radius: 6px;
-    background-color: #2563eb;
+    border-radius: 7px;
+    background-color: #334155;
     color: white;
     font-size: 14px;
     font-weight: 600;
@@ -85,5 +98,54 @@
 }
 
 .table-popup button:hover {
-    background-color: #1d4ed8;
+    background-color: #1e293b;
+}
+
+.six-seater {
+    width: 350px;
+    height: 110px;
+    top: 12px;
+    left: 15px;
+    transform: rotate(360deg);
+}
+
+.six-seater-layout {
+    width: 330px;
+    height: 180px;
+    flex-shrink: 0;
+}
+
+.six-seater-layout .chair-top {
+    top: -18px;
+    left: 30px;
+}
+
+.six-seater-layout .chair-left-top {
+    top: -18px;
+    left: 136px;
+}
+
+.six-seater-layout .chair-right-top {
+    top: -18px;
+    left: 243px;
+}
+
+/* Three chairs along the bottom */
+.six-seater-layout .chair-bottom {
+    top: 125px;
+    left: 30px;
+}
+
+.six-seater-layout .chair-left-bottom {
+    top: 125px;
+    left: 136px;
+}
+
+.six-seater-layout .chair-right-bottom {
+    top: 125px;
+    left: 243px;
+}
+
+.six-seater-layout .chair {
+    transform: translateX(40px);
 }

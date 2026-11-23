@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Application.Interfaces;
@@ -6,6 +7,7 @@ namespace RestaurantPosSystem.Api.Controllers
 {
   [ApiController]
   [Route("api/[controller]")]
+  [Authorize(Roles = "Bartender,Admin")]
   public class BarController : ControllerBase
   {
     private readonly IBarService _barService;

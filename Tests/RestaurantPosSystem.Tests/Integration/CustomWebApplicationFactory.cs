@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using RestaurantPosSystem.Infrastructure.Data;
 using Microsoft.Extensions.Logging;
 using MassTransit;
+using RestaurantPosSystem.Tests.Helpers;
 
 namespace RestaurantPosSystem.Tests.Integration
 {
@@ -51,6 +52,8 @@ namespace RestaurantPosSystem.Tests.Integration
       var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
       db.Database.EnsureCreated();
+
+      RestaurantDataSeeder.SeedAsync(db).GetAwaiter().GetResult();
     }
   }
 }

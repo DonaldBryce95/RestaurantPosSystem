@@ -9,5 +9,11 @@ namespace RestaurantPosSystem.Application.Interfaces
     Task<TableDto?> GetTableByTableIdAsync(int tableId);
 
     Task<OrderDto?> AssignTableAsync(int tableId);
+
+    Task<TableDto> CreateTableAsync(CreateTableDto createTableDto);
+
+    Task<TableDto?> UpdateTableAsync(int tableId, UpdateTableDto updateTableDto);
+
+    Task<bool> DeleteTableAsync(int tableId);
   }
 }
