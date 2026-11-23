@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.VisualStudio.TestPlatform.Common.Utilities;
 using Moq;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Application.Events;
@@ -81,6 +82,36 @@ namespace RestaurantPosSystem.Tests.Unit
       _orderRepositoryMock.Verify(x => x.GetOrderByOrderIdAsync(1), Times.Once);
 
       _menuRepositoryMock.Verify(x => x.GetMenuItemByMenuItemIdAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task AddOrderItemToOrderAsync_ShouldThrowInvalidOperationException_WhenMenuItemIsUnavailable()
+    {
+      var order = new Order
+      {
+        OrderId = 1,
+        OrderStatus = OrderStatus.Open
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        MenuItemStatus = MenuItemStatus.Unavailable
+      };
+
+      _orderRepositoryMock.Setup(x => x.GetOrderByOrderIdAsync(1)).ReturnsAsync(order);
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1)).ReturnsAsync(menuItem);
+
+      await Assert.ThrowsAsync<InvalidOperationException>(() => _orderService.AddOrderItemToOrderAsync(1, 1));
+
+      _orderRepositoryMock.Verify(x => x.GetOrderByOrderIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemByMenuItemIdAsync(1), Times.Once);
+
+      _orderRepositoryMock.Verify(x => x.GetAllOpenOrdersAsync(), Times.Never);
+
+      _orderRepositoryMock.Verify(x => x.SaveChangesAsync(), Times.Never);
     }
 
     [Fact]
@@ -396,6 +427,35 @@ namespace RestaurantPosSystem.Tests.Unit
       order.Table.TableStatus.ShouldBe(TableStatus.Available);
 
       _orderRepositoryMock.Verify(x => x.SaveChangesAsync(), Times.Once);
+
+      _orderRepositoryMock.Verify(x => x.GetOrderByOrderIdAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task CompleteOrderAsync_ShouldThrowInvalidOperationException_WhenTableDoesntExist()
+    {
+      var order = new Order
+      {
+        OrderId = 1,
+        OrderStatus = OrderStatus.Open
+      };
+
+      var orderItem = new OrderItem
+      {
+        OrderItemId = 1,
+        OrderId = 1,
+        OrderItemStatus = OrderItemStatus.Served,
+        UnitPrice = 9.99m,
+        Quantity = 2
+      };
+
+      order.OrderItems = new List<OrderItem>{ orderItem };
+
+      _orderRepositoryMock.Setup(x => x.GetOrderByOrderIdAsync(1)).ReturnsAsync(order);
+
+      await Assert.ThrowsAsync<InvalidOperationException>(() => _orderService.CompleteOrderAsync(1));
+
+      _orderRepositoryMock.Verify(x => x.SaveChangesAsync(), Times.Never);
 
       _orderRepositoryMock.Verify(x => x.GetOrderByOrderIdAsync(1), Times.Once);
     }

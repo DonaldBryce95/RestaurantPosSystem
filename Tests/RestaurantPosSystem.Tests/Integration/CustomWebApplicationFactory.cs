@@ -75,6 +75,26 @@ namespace RestaurantPosSystem.Tests.Integration
 
       IdentitySeeder.SeedAsync(userManager, roleManager, scope.ServiceProvider.GetRequiredService<IConfiguration>()).GetAwaiter().GetResult();
 
+      var waiter = new ApplicationUser
+      {
+        UserName = "waiter@test.com",
+        Email = "waiter@test.com"
+      };
+
+      var result = userManager.CreateAsync(waiter, "TestWaiter123!").GetAwaiter().GetResult();
+
+      if (!result.Succeeded)
+      {
+        throw new InvalidOperationException(string.Join(", ", result.Errors.Select(e => e.Description)));
+      }
+
+      var roleResult = userManager.AddToRoleAsync(waiter, "Waiter").GetAwaiter().GetResult();
+
+      if (!roleResult.Succeeded)
+      {
+        throw new InvalidOperationException(string.Join(", ", roleResult.Errors.Select(e => e.Description)));
+      }
+
       RestaurantDataSeeder.SeedAsync(db).GetAwaiter().GetResult();
     }
   }

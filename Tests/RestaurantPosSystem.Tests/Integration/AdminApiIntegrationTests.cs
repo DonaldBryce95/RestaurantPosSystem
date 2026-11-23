@@ -1,10 +1,8 @@
+using System.Formats.Asn1;
 using System.Net;
 using System.Net.Http.Json;
-using Azure;
-using MassTransit.SagaStateMachine;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.OpenApi;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Domain.Entities;
 using RestaurantPosSystem.Infrastructure.Data;
@@ -666,6 +664,76 @@ namespace RestaurantPosSystem.Tests.Integration
 
         tableExists.ShouldBeFalse();
       }
+    }
+
+    [Fact]
+    public async Task GetInventoryItems_ReturnsOk_WhenInventoryItemsExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
+
+      var response = await client.GetAsync("/api/admin/inventoryItems");
+
+      response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+      var result = await response.Content.ReadFromJsonAsync<List<InventoryItemDto>>();
+
+      result.ShouldNotBeNull();
+      result.ShouldNotBeEmpty();
+    }
+
+    [Fact]
+    public async Task GetInventoryItemById_ReturnsOk_WhenInventoryItemExists()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
+
+      var response = await client.GetAsync("/api/admin/inventoryItems/10");
+
+      response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+      var result = await response.Content.ReadFromJsonAsync<InventoryItemDto>();
+
+      result.ShouldNotBeNull();
+      result.InventoryItemId.ShouldBe(10);
+    }
+
+    [Fact]
+    public async Task GetInventoryItemById_ReturnsNotFound_WhenInventoryItemDoesntExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
+
+      var response = await client.GetAsync("/api/admin/inventoryItems/999");
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task MarkMenuItemAsAvailable_ReturnsNotFound_WhenMenuItemDoesNotExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
+
+      var response = await client.PutAsync("/api/admin/menuItems/999/available", null);
+
+      response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
   }
 }

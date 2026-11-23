@@ -59,6 +59,10 @@ function Login() {
         navigate("/admin-dashboard")
       } else if (roles.includes("Waiter")) {
         navigate("/floor-plan")
+      } else if (roles.includes("Chef")) {
+        navigate("/kitchen")
+      } else if (roles.includes("Bartender")) {
+        navigate("/bar")
       } else {
         navigate("/")
       }

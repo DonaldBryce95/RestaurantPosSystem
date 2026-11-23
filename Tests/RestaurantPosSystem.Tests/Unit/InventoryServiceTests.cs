@@ -105,5 +105,87 @@ namespace RestaurantPosSystem.Tests.Unit
 
       _inventoryRepositoryMock.Verify(x => x.UpdateInventoryItemAsync(existingInventoryItem), Times.Once);
     }
+
+    [Fact]
+    public async Task GetAllInventoryItemsAsync_ShouldReturnInventoryItemDtos_WhenItemsExist()
+    {
+      var inventoryItems = new List<InventoryItem>
+      {
+        new InventoryItem
+        {
+          InventoryItemId = 1
+        },
+        new InventoryItem
+        {
+          InventoryItemId = 2
+        }
+      };
+
+      var inventoryItemDtos = new List<InventoryItemDto>
+      {
+        new InventoryItemDto
+        {
+          InventoryItemId = 1
+        },
+        new InventoryItemDto
+        {
+          InventoryItemId = 2
+        }
+      };
+
+      _inventoryRepositoryMock.Setup(x => x.GetAllInventoryItemsAsync()).ReturnsAsync(inventoryItems);
+
+      _mapperMock.Setup(x => x.Map<IEnumerable<InventoryItemDto>>(inventoryItems)).Returns(inventoryItemDtos);
+
+      var result = await _inventoryService.GetAllInventoryItemsAsync();
+
+      result.Count().ShouldBe(2);
+      result.Select(x => x.InventoryItemId).ShouldBe(new[] { 1, 2 });
+
+      _inventoryRepositoryMock.Verify(x => x.GetAllInventoryItemsAsync(), Times.Once);
+
+      _mapperMock.Verify(x => x.Map<IEnumerable<InventoryItemDto>>(inventoryItems), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetInventoryItemByIdAsync_ShouldReturnNull_WhenInventoryItemDoesntExist()
+    {
+      _inventoryRepositoryMock.Setup(x => x.GetInventoryItemByIdAsync(1)).ReturnsAsync((InventoryItem?) null);
+
+      var result = await _inventoryService.GetInventoryItemByIdAsync(1);
+
+      result.ShouldBeNull();
+
+      _inventoryRepositoryMock.Verify(x => x.GetInventoryItemByIdAsync(1), Times.Once);
+
+      _mapperMock.Verify(x => x.Map<InventoryItemDto>(It.IsAny<InventoryItem>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task GetInventoryItemByIdAsync_ShouldReturnInventoryItemDto_WhenInventoryItemExists()
+    {
+      var inventoryItem = new InventoryItem
+      {
+        InventoryItemId = 1
+      };
+
+      var inventoryItemDto = new InventoryItemDto
+      {
+        InventoryItemId = 1
+      };
+
+      _inventoryRepositoryMock.Setup(x => x.GetInventoryItemByIdAsync(1)).ReturnsAsync(inventoryItem);
+
+      _mapperMock.Setup(x => x.Map<InventoryItemDto>(inventoryItem)).Returns(inventoryItemDto);
+
+      var result = await _inventoryService.GetInventoryItemByIdAsync(1);
+
+      result.ShouldNotBeNull();
+      result.InventoryItemId.ShouldBe(1);
+
+      _inventoryRepositoryMock.Verify(x => x.GetInventoryItemByIdAsync(1), Times.Once);
+
+      _mapperMock.Verify(x => x.Map<InventoryItemDto>(inventoryItem), Times.Once);
+    }
   }
 }

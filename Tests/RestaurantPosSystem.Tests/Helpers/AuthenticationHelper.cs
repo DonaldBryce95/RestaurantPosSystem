@@ -20,5 +20,20 @@ namespace RestaurantPosSystem.Tests.Helpers
 
       client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
     }
+
+    public static async Task AuthenticateAsWaiterAsync(HttpClient client)
+    {
+      var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new LoginDto
+      {
+        Email = "waiter@test.com",
+        Password = "TestWaiter123!"
+      });
+
+      loginResponse.EnsureSuccessStatusCode();
+
+      var token = await loginResponse.Content.ReadAsStringAsync();
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+    }
   }
 }

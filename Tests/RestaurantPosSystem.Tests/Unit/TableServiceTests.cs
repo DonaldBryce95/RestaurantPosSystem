@@ -39,6 +39,8 @@ namespace RestaurantPosSystem.Tests.Unit
       _tableRepositoryMock.Verify(x => x.GetTableByTableIdAsync(1), Times.Once);
 
       _tableRepositoryMock.Verify(x => x.SaveChangesAsync(), Times.Never);
+
+      _orderRepositoryMock.Verify(x => x.CreateOrderAsync(1), Times.Never);
     }
 
     [Fact]
