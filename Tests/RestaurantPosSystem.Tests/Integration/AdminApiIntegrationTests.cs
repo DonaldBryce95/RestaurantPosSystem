@@ -25,7 +25,7 @@ namespace RestaurantPosSystem.Tests.Integration
 
       var createMenuItemDto = new CreateMenuItemDto
       {
-          CategoryId = 1,
+          CategoryId = 6,
           MenuItemName = "Chips",
           Description = "Delicious Chips",
           UnitPrice = 4.99m
@@ -65,7 +65,7 @@ namespace RestaurantPosSystem.Tests.Integration
 
       var updateMenuItemDto = new UpdateMenuItemDto
       {
-        CategoryId = 1,
+        CategoryId = 6,
         MenuItemName = "Chips",
         Description = "Delicious Chips",
         UnitPrice = 4.99m
@@ -91,7 +91,7 @@ namespace RestaurantPosSystem.Tests.Integration
 
         menuItem = new MenuItem
         {
-          CategoryId = 1,
+          CategoryId = 6,
           MenuItemName = "Chips",
           Description = "Delicious Chips",
           UnitPrice = 4.99m
@@ -109,7 +109,7 @@ namespace RestaurantPosSystem.Tests.Integration
 
       var updateMenuItemDto = new UpdateMenuItemDto
       {
-        CategoryId = 1,
+        CategoryId = 6,
         MenuItemName = "Loaded Chips",
         Description = "Freshly cooked chips",
         UnitPrice = 5.99m
@@ -126,7 +126,7 @@ namespace RestaurantPosSystem.Tests.Integration
         var updatedMenuItem = await db.MenuItems.FirstOrDefaultAsync(mi => mi.MenuItemId == menuItemId);
 
         updatedMenuItem.ShouldNotBeNull();
-        updatedMenuItem.CategoryId.ShouldBe(1);
+        updatedMenuItem.CategoryId.ShouldBe(6);
         updatedMenuItem.MenuItemName.ShouldBe("Loaded Chips");
         updatedMenuItem.Description.ShouldBe("Freshly cooked chips");
         updatedMenuItem.UnitPrice.ShouldBe(5.99m);
@@ -514,7 +514,7 @@ namespace RestaurantPosSystem.Tests.Integration
       using var client = factory.CreateClient();
       await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
-      var response = await client.DeleteAsync("/api/admin/categories/1");
+      var response = await client.DeleteAsync("/api/admin/categories/6");
 
       response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
     }

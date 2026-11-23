@@ -52,19 +52,21 @@ namespace RestaurantPosSystem.Tests.Integration
 
       factory.InitializeDatabase();
 
+      int categoryId;
+
       using (var scope = factory.Services.CreateScope())
       {
-        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
         var seeder = new TestDataSeeder();
 
-        await seeder.SeedCategoryWithoutMenuItems(db);
+        categoryId = await seeder.SeedCategoryWithoutMenuItems(db);
       }
 
       using var client = factory.CreateClient();
       await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
-      var response = await client.GetAsync("/api/menu/categories/6/items");
+      var response = await client.GetAsync($"/api/menu/categories/{categoryId}/items");
 
       response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
@@ -84,7 +86,7 @@ namespace RestaurantPosSystem.Tests.Integration
       using var client = factory.CreateClient();
       await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
-      var response = await client.GetAsync("/api/menu/categories/1/items");
+      var response = await client.GetAsync("/api/menu/categories/6/items");
 
       response.StatusCode.ShouldBe(HttpStatusCode.OK);
 

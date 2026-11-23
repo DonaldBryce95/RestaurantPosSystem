@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using RestaurantPosSystem.Application.Exceptions;
 
 namespace RestaurantPosSystem.Api.Exceptions
 {
@@ -20,6 +21,7 @@ namespace RestaurantPosSystem.Api.Exceptions
       {
         ArgumentException => StatusCodes.Status400BadRequest,
         InvalidOperationException => StatusCodes.Status409Conflict,
+        ConcurrencyException => StatusCodes.Status409Conflict,
          _ => StatusCodes.Status500InternalServerError
       };
 

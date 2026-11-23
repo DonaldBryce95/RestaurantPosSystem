@@ -785,14 +785,14 @@ namespace RestaurantPosSystem.Tests.Unit
       {
         MenuItemId = 1,
         MenuItemName = "Lager",
-        CategoryId = 4
+        CategoryId = 10
       };
 
       var menuItem2 = new MenuItem
       {
         MenuItemId = 2,
         MenuItemName = "Coca-Cola",
-        CategoryId = 4
+        CategoryId = 10
       };
 
       orderItem1.MenuItem = menuItem1;
@@ -863,7 +863,7 @@ namespace RestaurantPosSystem.Tests.Unit
       {
         MenuItemId = 1,
         MenuItemName = "Lager",
-        CategoryId = 4
+        CategoryId = 10
       };
 
       var menuItem2 = new MenuItem
@@ -943,9 +943,25 @@ namespace RestaurantPosSystem.Tests.Unit
     [Fact]
     public async Task MarkOrderItemAsReadyAsync_ShouldReturnOrderItemDto_WhenOrderItemExists()
     {
+      var inventoryItem = new InventoryItem
+      {
+        InventoryItemId = 1,
+        MenuItemId = 1,
+        StockQuantity = 10
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        InventoryItem = inventoryItem
+      };
+
       var orderItem = new OrderItem
       {
         OrderItemId = 1,
+        MenuItemId = 1,
+        MenuItem = menuItem,
+        Quantity = 2,
         OrderItemStatus = OrderItemStatus.Preparing
       };
 
@@ -964,7 +980,9 @@ namespace RestaurantPosSystem.Tests.Unit
       result.ShouldNotBeNull();
       result.OrderItemId.ShouldBe(1);
       result.OrderItemStatus.ShouldBe(OrderItemStatus.Ready);
-
+      
+      inventoryItem.StockQuantity.ShouldBe(8);
+      
       orderItem.OrderItemStatus.ShouldBe(OrderItemStatus.Ready);
 
       _mapperMock.Verify(x => x.Map<OrderItemDto>(orderItem), Times.Once);

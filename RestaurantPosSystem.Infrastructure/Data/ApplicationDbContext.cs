@@ -30,6 +30,15 @@ namespace RestaurantPosSystem.Infrastructure.Data
     {
       base.OnModelCreating(modelBuilder);
 
+      if (Database.IsSqlServer())
+      {
+        modelBuilder.Entity<Table>().Property(t => t.RowVersion).IsRowVersion();
+      }
+      else
+      {
+        modelBuilder.Entity<Table>().Property(t => t.RowVersion).IsConcurrencyToken().ValueGeneratedNever();
+      }
+
       modelBuilder.Entity<Inventory>().HasMany(i => i.InventoryItems).WithOne(ii => ii.Inventory).HasForeignKey(ii => ii.InventoryId).OnDelete(DeleteBehavior.Restrict);
 
       modelBuilder.Entity<InventoryItem>().HasOne(ii => ii.MenuItem).WithOne(mi => mi.InventoryItem).HasForeignKey<InventoryItem>(ii => ii.MenuItemId).OnDelete(DeleteBehavior.Restrict);

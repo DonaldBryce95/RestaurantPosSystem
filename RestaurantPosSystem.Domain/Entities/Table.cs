@@ -7,6 +7,8 @@ namespace RestaurantPosSystem.Domain.Entities
     public TableStatus TableStatus { get; set; }
 
     public int Capacity { get; set; }
+
+    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
     
     public ICollection<Order> Orders { get; set; } = new List<Order>();
   }
