@@ -5,6 +5,7 @@ using RestaurantPosSystem.Domain.Entities;
 using Shouldly;
 using RestaurantPosSystem.Application.Events;
 using MassTransit.Testing;
+using RestaurantPosSystem.Tests.Helpers;
 
 namespace RestaurantPosSystem.Tests.Integration
 {
@@ -18,6 +19,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var harness = factory.Services.GetTestHarness();
 

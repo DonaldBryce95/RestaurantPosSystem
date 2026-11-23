@@ -9,6 +9,9 @@ using RestaurantPosSystem.Infrastructure.Data;
 using Microsoft.Extensions.Logging;
 using MassTransit;
 using RestaurantPosSystem.Tests.Helpers;
+using RestaurantPosSystem.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 
 namespace RestaurantPosSystem.Tests.Integration
 {
@@ -16,9 +19,23 @@ namespace RestaurantPosSystem.Tests.Integration
   {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+      builder.UseEnvironment("Testing");
+      
       builder.ConfigureLogging(logging =>
       {
         logging.ClearProviders();
+      });
+
+      builder.ConfigureAppConfiguration((context, configuration) =>
+      {
+        var testSettings = new Dictionary<string, string?>
+        {
+          ["SeedAdmin:Email"] = "admin@test.com",
+          ["SeedAdmin:Password"] = "TestAdmin123!",
+          ["Jwt:Key"] = "TestOnlySigningKey12345678901234567890"
+        };
+
+        configuration.AddInMemoryCollection(testSettings);
       });
       
       builder.ConfigureServices(services =>
@@ -52,6 +69,11 @@ namespace RestaurantPosSystem.Tests.Integration
       var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
       db.Database.EnsureCreated();
+
+      var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+      var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+      IdentitySeeder.SeedAsync(userManager, roleManager, scope.ServiceProvider.GetRequiredService<IConfiguration>()).GetAwaiter().GetResult();
 
       RestaurantDataSeeder.SeedAsync(db).GetAwaiter().GetResult();
     }

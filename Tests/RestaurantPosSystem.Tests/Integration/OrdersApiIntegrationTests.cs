@@ -20,6 +20,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PostAsync("/api/orders/999/items/1", null);
 
@@ -43,6 +44,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PostAsync("/api/orders/1/items/3", null);
 
@@ -57,6 +59,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/orders/999");
 
@@ -80,6 +83,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/orders/1");
 
@@ -100,6 +104,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/orders/table/999");
 
@@ -123,6 +128,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/orders/table/1");
 
@@ -151,6 +157,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/orders/table/3");
 
@@ -165,6 +172,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PostAsync("/api/orders/999/send-to-kitchen", null);
 
@@ -188,6 +196,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PostAsync("/api/orders/1/send-to-kitchen", null);
 
@@ -208,6 +217,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PutAsync("/api/orders/order-items/999/served", null);
 
@@ -238,6 +248,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PutAsync("/api/orders/order-items/3/served", null);
 
@@ -258,6 +269,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PostAsync("/api/orders/999/complete", null);
 
@@ -292,6 +304,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PostAsync("/api/orders/1/complete", null);
 

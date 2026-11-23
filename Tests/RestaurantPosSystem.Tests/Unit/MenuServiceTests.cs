@@ -170,6 +170,53 @@ namespace RestaurantPosSystem.Tests.Unit
     }
 
     [Fact]
+    public async Task GetMenuItemsByCategoryIdAsync_ShouldThrowInvalidOperationException_WhenInvenntoryRecordIsMissing()
+    {
+      var category = new Category
+      {
+        CategoryId = 1,
+        CategoryName = "Starters",
+        MenuItems = new List<MenuItem>()
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        CategoryId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m,
+      };
+
+      category.MenuItems.Add(menuItem);
+
+      var menuItemDto = new MenuItemDto
+      {
+        MenuItemId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemsByCategoryIdAsync(1)).ReturnsAsync(new List<MenuItem> { menuItem });
+
+      _mapperMock.Setup(x => x.Map<IEnumerable<MenuItemDto>>(It.IsAny<object>())).Returns(new List<MenuItemDto>
+      {
+        menuItemDto
+      });
+
+      _orderRepositoryMock.Setup(x => x.GetAllOpenOrdersAsync()).ReturnsAsync(new List<Order>());
+
+      await Assert.ThrowsAsync<InvalidOperationException>(() => _menuService.GetMenuItemsByCategoryIdAsync(1));
+
+      _menuRepositoryMock.Verify(x => x.GetCategoryByCategoryIdAsync(1), Times.Once);
+
+      _menuRepositoryMock.Verify(x => x.GetMenuItemsByCategoryIdAsync(1), Times.Once);
+
+      _orderRepositoryMock.Verify(x => x.GetAllOpenOrdersAsync(), Times.Once);
+    }
+
+    [Fact]
     public async Task GetMenuItemsByCategoryIdAsync_ShouldReturnMenuItems_WhenCategoryExistsAndMenuItemsExist()
     {
       var category = new Category
@@ -459,6 +506,54 @@ namespace RestaurantPosSystem.Tests.Unit
       _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(createMenuItemDto.CategoryId)).ReturnsAsync((Category?) null);
 
       await Assert.ThrowsAsync<ArgumentException>(() => _menuService.CreateMenuItemAsync(createMenuItemDto));
+    }
+
+    [Fact]
+    public async Task CreateMenuItemAsync_ShouldCreateNewInventory_WhenInventoryDoesntExist()
+    {
+      var createMenuItemDto = new CreateMenuItemDto
+      {
+        CategoryId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      var itemDto = new MenuItemDto
+      {
+        MenuItemId = 1,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
+      };
+
+      var category = new Category
+      {
+        CategoryId = 1
+      };
+
+      MenuItem? capturedMenuItem = null;
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(1)).ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.GetInventoryAsync()).ReturnsAsync((Inventory?)null);
+
+      _menuRepositoryMock.Setup(x => x.CreateMenuItemAsync(It.IsAny<MenuItem>())).Callback<MenuItem>(menuItem => capturedMenuItem = menuItem).ReturnsAsync((MenuItem menuItem) => menuItem);
+
+      _mapperMock.Setup(x => x.Map<MenuItemDto>(It.IsAny<MenuItem>())).Returns(itemDto);
+
+      var result = await _menuService.CreateMenuItemAsync(createMenuItemDto);
+
+      result.ShouldNotBeNull();
+      result.MenuItemId.ShouldBe(1);
+
+      capturedMenuItem.ShouldNotBeNull();
+      capturedMenuItem!.InventoryItem.ShouldNotBeNull();
+      capturedMenuItem.InventoryItem.StockQuantity.ShouldBe(0);
+      capturedMenuItem.InventoryItem.MenuItem.ShouldBe(capturedMenuItem);
+      capturedMenuItem.InventoryItem.Inventory.ShouldNotBeNull();
+
+      _menuRepositoryMock.Verify(x => x.CreateMenuItemAsync(It.IsAny<MenuItem>()), Times.Once);
     }
 
     [Fact]
@@ -846,8 +941,8 @@ namespace RestaurantPosSystem.Tests.Unit
 
       var createdCategory = new Category
       {
-          CategoryId = 1,
-          CategoryName = "Starters"
+        CategoryId = 1,
+        CategoryName = "Starters"
       };
 
       _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryNameAsync("Starters")).ReturnsAsync((Category?) null);

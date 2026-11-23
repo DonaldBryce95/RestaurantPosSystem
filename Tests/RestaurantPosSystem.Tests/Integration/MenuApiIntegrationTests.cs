@@ -18,6 +18,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/menu/categories");
 
@@ -37,6 +38,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/menu/categories/999/items");
 
@@ -60,6 +62,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/menu/categories/6/items");
 
@@ -79,6 +82,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/menu/categories/1/items");
 

@@ -25,24 +25,24 @@ namespace RestaurantPosSystem.Tests.Unit
     }
 
     [Fact]
-    public async Task UpdateStockQuantity_ShouldThrowArgumentNullException_WhenDtoIsNull()
+    public async Task UpdateInventoryItemAsync_ShouldThrowArgumentNullException_WhenDtoIsNull()
     {
       var inventoryItemId = 1;
 
-      await Assert.ThrowsAsync<ArgumentNullException>(() => _inventoryService.UpdateStockQuantityAsync(inventoryItemId, null!));
+      await Assert.ThrowsAsync<ArgumentNullException>(() => _inventoryService.UpdateInventoryItemAsync(inventoryItemId, null!));
     }
 
     [Fact]
-    public async Task UpdateStockQuantityAsync_ShouldReturnNull_WhenInventoryItemDoesntExist()
+    public async Task UpdateInventoryItemAsync_ShouldReturnNull_WhenInventoryItemDoesntExist()
     {
-      var updateStockQuantityDto = new UpdateStockQuantityDto
+      var updateInventoryItemDto = new UpdateInventoryItemDto
       {
         StockQuantity = 10
       };
 
       _inventoryRepositoryMock.Setup(x => x.GetInventoryItemByIdAsync(1)).ReturnsAsync((InventoryItem?) null);
 
-      var result = await _inventoryService.UpdateStockQuantityAsync(1, updateStockQuantityDto);
+      var result = await _inventoryService.UpdateInventoryItemAsync(1, updateInventoryItemDto);
 
       result.ShouldBeNull();
 
@@ -50,10 +50,13 @@ namespace RestaurantPosSystem.Tests.Unit
     }
 
     [Fact]
-    public async Task UpdateStockQuantityAsync_ShouldUpdateStockQuantityAndReturnDto_WhenInventoryItemExists()
+    public async Task UpdateInventoryItemAsync_ShouldUpdateInventoryItemAndReturnDto_WhenInventoryItemExists()
     {
-      var updateStockQuantityDto = new UpdateStockQuantityDto
+      var updateInventoryItemDto = new UpdateInventoryItemDto
       {
+        MenuItemName = "New Name",
+        Description = "New Description",
+        UnitPrice = 12.50m,
         StockQuantity = 15
       };
 
@@ -61,12 +64,22 @@ namespace RestaurantPosSystem.Tests.Unit
       {
         InventoryItemId = 1,
         MenuItemId = 1,
-        StockQuantity = 10
+        StockQuantity = 10,
+        MenuItem = new MenuItem
+        {
+          MenuItemId = 1,
+          MenuItemName = "Old Name",
+          Description = "Old Description",
+          UnitPrice = 10.00m
+        }
       };
 
       var expectedDto = new InventoryItemDto
       {
-        StockQuantity = 15
+        StockQuantity = 15,
+        MenuItemName = "New Name",
+        Description = "New Description",
+        UnitPrice = 12.50m
       };
 
       _inventoryRepositoryMock.Setup(x => x.GetInventoryItemByIdAsync(1)).ReturnsAsync(existingInventoryItem);
@@ -75,10 +88,18 @@ namespace RestaurantPosSystem.Tests.Unit
 
       _mapperMock.Setup(x => x.Map<InventoryItemDto>(existingInventoryItem)).Returns(expectedDto);
 
-      var result = await _inventoryService.UpdateStockQuantityAsync(1, updateStockQuantityDto);
+      var result = await _inventoryService.UpdateInventoryItemAsync(1, updateInventoryItemDto);
 
       result.ShouldNotBeNull();
       result.StockQuantity.ShouldBe(15);
+      result.MenuItemName.ShouldBe("New Name");
+      result.Description.ShouldBe("New Description");
+      result.UnitPrice.ShouldBe(12.50m);
+
+      existingInventoryItem.StockQuantity.ShouldBe(15);
+      existingInventoryItem.MenuItem!.MenuItemName.ShouldBe("New Name");
+      existingInventoryItem.MenuItem.Description.ShouldBe("New Description");
+      existingInventoryItem.MenuItem.UnitPrice.ShouldBe(12.50m);
 
       _inventoryRepositoryMock.Verify(x => x.GetInventoryItemByIdAsync(1), Times.Once);
 

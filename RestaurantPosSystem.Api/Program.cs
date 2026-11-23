@@ -86,60 +86,18 @@ builder.Services.AddMassTransit(x =>
 });
 
 var app = builder.Build();
-using (var scope = app.Services.CreateScope())
+
+if (!app.Environment.IsEnvironment("Testing"))
 {
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-
-    string[] roles = { "Admin", "Waiter", "Chef", "Bartender" };
-
-    foreach (var role in roles)
+    using (var scope = app.Services.CreateScope())
     {
-        if (!await roleManager.RoleExistsAsync(role))
-        {
-            await roleManager.CreateAsync(new IdentityRole(role));
-        }
-    }
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-    var adminEmail = builder.Configuration["SeedAdmin:Email"];
-    var adminPassword = builder.Configuration["SeedAdmin:Password"];
-
-    if (string.IsNullOrWhiteSpace(adminEmail) ||
-        string.IsNullOrWhiteSpace(adminPassword))
-    {
-        throw new InvalidOperationException(
-        "Seed admin credentials are not configured.");
-    }
-
-    var admin = await userManager.FindByEmailAsync(adminEmail);
-
-    if (admin == null)
-    {
-        admin = new ApplicationUser
-        {
-            UserName = adminEmail,
-            Email = adminEmail,
-            EmailConfirmed = true
-        };
-
-        var result = await userManager.CreateAsync(admin, adminPassword);
-
-        if (!result.Succeeded)
-        {
-            throw new Exception($"Failed to create admin: {string.Join(", ", result.Errors.Select(e => e.Description))}");
-        }
-    }
-
-    if (!await userManager.IsInRoleAsync(admin, "Admin"))
-    {
-        var result = await userManager.AddToRoleAsync(admin, "Admin");
-
-        if (!result.Succeeded)
-        {
-            throw new Exception($"Failed to assign Admin role: {string.Join(", ", result.Errors.Select(e => e.Description))}");
-        }
+        await IdentitySeeder.SeedAsync(userManager, roleManager, builder.Configuration);
     }
 }
+
 
 if (app.Environment.IsDevelopment())
 {

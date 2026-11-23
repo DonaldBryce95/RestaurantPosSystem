@@ -4,7 +4,9 @@ using Microsoft.Extensions.DependencyInjection;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Domain.Entities;
 using RestaurantPosSystem.Infrastructure.Data;
+using System.Net.Http.Headers;
 using Shouldly;
+using RestaurantPosSystem.Tests.Helpers;
 
 namespace RestaurantPosSystem.Tests.Integration
 {
@@ -18,6 +20,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/tables");
 
@@ -38,6 +41,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/tables/1");
 
@@ -57,6 +61,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/tables/999");
 
@@ -71,6 +76,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var assignDto = new AssignTableDto
       {
@@ -90,6 +96,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var assignDto = new AssignTableDto
       {
@@ -125,6 +132,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var assignDto1 = new AssignTableDto
       {

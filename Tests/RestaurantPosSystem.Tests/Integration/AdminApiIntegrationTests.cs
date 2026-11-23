@@ -8,6 +8,7 @@ using Microsoft.OpenApi;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Domain.Entities;
 using RestaurantPosSystem.Infrastructure.Data;
+using RestaurantPosSystem.Tests.Helpers;
 using Shouldly;
 
 namespace RestaurantPosSystem.Tests.Integration
@@ -22,6 +23,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var createMenuItemDto = new CreateMenuItemDto
       {
@@ -61,6 +63,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var updateMenuItemDto = new UpdateMenuItemDto
       {
@@ -104,6 +107,7 @@ namespace RestaurantPosSystem.Tests.Integration
       var menuItemId = menuItem.MenuItemId;
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var updateMenuItemDto = new UpdateMenuItemDto
       {
@@ -139,13 +143,17 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
-      var updateStockQuantityDto = new UpdateStockQuantityDto
+      var updateInventoryItemDto = new UpdateInventoryItemDto
       {
-        StockQuantity = 10
+        StockQuantity = 10,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
       };
 
-      var response = await client.PutAsJsonAsync("/api/admin/inventoryItems/999", updateStockQuantityDto);
+      var response = await client.PutAsJsonAsync("/api/admin/inventoryItems/999", updateInventoryItemDto);
 
       response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
@@ -196,10 +204,14 @@ namespace RestaurantPosSystem.Tests.Integration
       var inventoryItemId = inventoryItem.InventoryItemId;
 
       var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
-      var updateStockQuantityDto = new UpdateStockQuantityDto
+      var updateStockQuantityDto = new UpdateInventoryItemDto
       {
-        StockQuantity = 15
+        StockQuantity = 15,
+        MenuItemName = "Chips",
+        Description = "Delicious Chips",
+        UnitPrice = 4.99m
       };
 
       var response = await client.PutAsJsonAsync($"/api/admin/inventoryItems/{inventoryItemId}", updateStockQuantityDto);
@@ -225,8 +237,9 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
-      var response = await client.PutAsync("/api/admin/menuItem/999/unavailable", null);
+      var response = await client.PutAsync("/api/admin/menuItems/999/unavailable", null);
 
       response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
@@ -279,8 +292,9 @@ namespace RestaurantPosSystem.Tests.Integration
       var menuItemId = menuItem.MenuItemId;
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
-      var response = await client.PutAsync($"/api/admin/menuItem/{menuItemId}/unavailable", null);
+      var response = await client.PutAsync($"/api/admin/menuItems/{menuItemId}/unavailable", null);
 
       response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
@@ -322,11 +336,11 @@ namespace RestaurantPosSystem.Tests.Integration
 
         menuItem = new MenuItem
         {
-            CategoryId = category.CategoryId,
-            MenuItemName = "Chips",
-            Description = "Delicious Chips",
-            UnitPrice = 4.99m,
-            MenuItemStatus = MenuItemStatus.Unavailable
+          CategoryId = category.CategoryId,
+          MenuItemName = "Chips",
+          Description = "Delicious Chips",
+          UnitPrice = 4.99m,
+          MenuItemStatus = MenuItemStatus.Unavailable
         };
 
         inventoryItem = new InventoryItem
@@ -344,8 +358,9 @@ namespace RestaurantPosSystem.Tests.Integration
       var menuItemId = menuItem.MenuItemId;
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
-      var response = await client.PutAsync($"/api/admin/menuItem/{menuItemId}/available", null);
+      var response = await client.PutAsync($"/api/admin/menuItems/{menuItemId}/available", null);
 
       response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
@@ -368,6 +383,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var createCategoryDto = new CreateCategoryDto
       {
@@ -393,6 +409,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var updateCategoryDto = new UpdateCategoryDto
       {
@@ -430,6 +447,7 @@ namespace RestaurantPosSystem.Tests.Integration
       };
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PutAsJsonAsync($"/api/admin/categories/{categoryId}", updateCategoryDto);
 
@@ -466,6 +484,7 @@ namespace RestaurantPosSystem.Tests.Integration
       };
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PutAsJsonAsync($"/api/admin/categories/{categoryId}", updateCategoryDto);
 
@@ -480,6 +499,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.DeleteAsync("/api/admin/categories/999");
 
@@ -494,6 +514,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.DeleteAsync("/api/admin/categories/1");
 
@@ -525,6 +546,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.DeleteAsync($"/api/admin/categories/{categoryId}");
 
@@ -539,6 +561,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var createTableDto = new CreateTableDto
       {
@@ -567,6 +590,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var updateTableDto = new UpdateTableDto
       {
@@ -591,6 +615,7 @@ namespace RestaurantPosSystem.Tests.Integration
       };
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PutAsJsonAsync("/api/admin/table/1", updateTableDto);
 
@@ -612,6 +637,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.DeleteAsync("/api/admin/table/999");
 
@@ -626,6 +652,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.DeleteAsync("/api/admin/table/1");
 

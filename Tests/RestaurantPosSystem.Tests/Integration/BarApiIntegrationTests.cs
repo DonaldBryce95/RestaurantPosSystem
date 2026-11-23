@@ -27,6 +27,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.GetAsync("/api/bar/drinks/preparing");
 
@@ -46,6 +47,7 @@ namespace RestaurantPosSystem.Tests.Integration
       factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PutAsync("/api/bar/order-items/999/ready", null);
 
@@ -69,6 +71,7 @@ namespace RestaurantPosSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+      await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var response = await client.PutAsync("/api/bar/order-items/7/ready", null);
 
