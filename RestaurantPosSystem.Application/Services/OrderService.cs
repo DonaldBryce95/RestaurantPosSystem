@@ -197,9 +197,9 @@ namespace RestaurantPosSystem.Application.Services
 
       var pendingItems = order.OrderItems.Where(oi => oi.OrderItemStatus == OrderItemStatus.Pending).ToList();
 
-      var kitchenItems = pendingItems.Where(oi => oi.MenuItem!.CategoryId != 4).ToList();
+      var kitchenItems = pendingItems.Where(oi => oi.MenuItem!.CategoryId != 10).ToList();
 
-      var drinkItems = pendingItems.Where(oi => oi.MenuItem!.CategoryId == 4).ToList();
+      var drinkItems = pendingItems.Where(oi => oi.MenuItem!.CategoryId == 10).ToList();
 
       if(!pendingItems.Any())
       {

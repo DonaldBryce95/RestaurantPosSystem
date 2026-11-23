@@ -16,7 +16,7 @@ namespace RestaurantPosSystem.Infrastructure.Repositories
 
     public async Task<IEnumerable<OrderItem>> GetPreparingDrinksAsync()
     {
-      return await _dbContext.OrderItems.Include(oi => oi.Order).Include(oi => oi.MenuItem).Where(oi => oi.MenuItem != null && oi.MenuItem.CategoryId == 4 && oi.OrderItemStatus == OrderItemStatus.Preparing).AsNoTracking().ToListAsync();
+      return await _dbContext.OrderItems.Include(oi => oi.Order).Include(oi => oi.MenuItem).Where(oi => oi.MenuItem != null && oi.MenuItem.CategoryId == 10 && oi.OrderItemStatus == OrderItemStatus.Preparing).AsNoTracking().ToListAsync();
     }
   }
 }
