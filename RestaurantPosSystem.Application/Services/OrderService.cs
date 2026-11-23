@@ -269,6 +269,18 @@ namespace RestaurantPosSystem.Application.Services
         "Only items currently being prepared can be marked as ready.");
       }
 
+      if(orderItem.MenuItem?.InventoryItem == null)
+      {
+        throw new InvalidOperationException("Inventory record not found.");
+      }
+
+      if(orderItem.MenuItem.InventoryItem.StockQuantity < orderItem.Quantity)
+      {
+        throw new InvalidOperationException("Insufficient stock.");
+      }
+
+      orderItem.MenuItem.InventoryItem.StockQuantity -= orderItem.Quantity;
+
       orderItem.OrderItemStatus = OrderItemStatus.Ready;
 
       await _orderRepository.SaveChangesAsync();

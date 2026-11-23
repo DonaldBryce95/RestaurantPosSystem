@@ -43,7 +43,7 @@ namespace RestaurantPosSystem.Infrastructure.Repositories
 
     public async Task<OrderItem?> GetOrderItemByIdAsync(int orderItemId)
     {
-      return await _dbContext.OrderItems.Include(oi => oi.MenuItem).FirstOrDefaultAsync(oi => oi.OrderItemId == orderItemId);
+      return await _dbContext.OrderItems.Include(oi => oi.MenuItem).ThenInclude(mi => mi!.InventoryItem).FirstOrDefaultAsync(oi => oi.OrderItemId == orderItemId);
     }
 
     public async Task SaveChangesAsync()
