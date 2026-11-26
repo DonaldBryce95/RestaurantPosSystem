@@ -6,6 +6,9 @@ using Shouldly;
 using RestaurantPosSystem.Application.Events;
 using MassTransit.Testing;
 using RestaurantPosSystem.Tests.Helpers;
+using Microsoft.EntityFrameworkCore;
+using RestaurantPosSystem.Infrastructure.Data;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace RestaurantPosSystem.Tests.Integration
 {
@@ -142,6 +145,18 @@ namespace RestaurantPosSystem.Tests.Integration
       updatedReadyOrder.OrderItems
         .First(i => i.MenuItemId == 16)
         .OrderItemStatus.ShouldBe(OrderItemStatus.Ready);
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var soupInventory = await db.InventoryItems.SingleAsync(ii => ii.MenuItemId == 1);
+
+        var waterInventory = await db.InventoryItems.SingleAsync(ii => ii.MenuItemId == 16);
+
+        soupInventory.StockQuantity.ShouldBe(34);
+        waterInventory.StockQuantity.ShouldBe(28);
+      }
 
       var foodServedResponse = await client.PutAsync(
         $"/api/orders/order-items/{foodOrderItemId}/served", null

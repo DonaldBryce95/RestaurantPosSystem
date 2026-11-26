@@ -12,6 +12,8 @@ namespace RestaurantPosSystem.Domain.Entities
 
     public MenuItem? MenuItem { get; set; }
 
+    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
+
     public int StockQuantity { get; set; }
   }
 }

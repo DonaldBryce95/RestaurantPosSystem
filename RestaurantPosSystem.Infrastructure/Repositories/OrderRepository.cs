@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RestaurantPosSystem.Application.Exceptions;
 using RestaurantPosSystem.Application.Interfaces;
 using RestaurantPosSystem.Domain.Entities;
 using RestaurantPosSystem.Infrastructure.Data;
@@ -48,7 +49,14 @@ namespace RestaurantPosSystem.Infrastructure.Repositories
 
     public async Task SaveChangesAsync()
     {
-      await _dbContext.SaveChangesAsync();
+      try
+      {
+        await _dbContext.SaveChangesAsync();
+      }
+      catch (DbUpdateConcurrencyException ex)
+      {
+        throw new ConcurrencyException("The record has been modified by another request. Please refresh and try again.", ex);
+      }
     }
   }
 }
