@@ -18,3 +18,14 @@
 
 # Logs
 *.log
+
+# .NET user-specific settings
+**/secrets.json
+
+# IDE
+.idea/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
