@@ -1,0 +1,41 @@
+name: Restaurant POS CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore RestaurantPosSystem.slnx
+
+      - name: Build solution
+        run: dotnet build RestaurantPosSystem.slnx --no-restore --configuration Release
+      
+      - name: Run tests
+        run: dotnet test RestaurantPosSystem.slnx --no-build --configuration Release
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: restaurant-pos-client/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: restaurant-pos-client
+
+      - name: Build frontend
+        run: npm run build
+        working-directory: restaurant-pos-client
