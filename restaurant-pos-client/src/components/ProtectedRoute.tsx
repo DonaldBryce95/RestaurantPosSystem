@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router-dom"
-import { getRoles, isLoggedIn } from "../utils/Auth"
+import { getRoles, isLoggedIn } from "../utils/auth"
 
 
 type ProtectedRouteProps = {

@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { getRoles, logout } from '../utils/Auth'
+import { getRoles, logout } from '../utils/auth'
 import './NavBar.css'
 
 function NavBar() {

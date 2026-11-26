@@ -1,6 +1,6 @@
 import React, { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { getRoles } from "../utils/Auth"
+import { getRoles } from "../utils/auth"
 import './Login.css'
 
 function Login() {
