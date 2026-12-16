@@ -15,7 +15,9 @@ function AdminDashboard() {
           <h2>Menu Items</h2>
         </div>
 
-        <div className="admin-card">
+        <div
+        className="admin-card"
+        onClick={() => navigate("/admin-categories")}>
           <h2>Categories</h2>
         </div>
 

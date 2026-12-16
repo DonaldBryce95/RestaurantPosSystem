@@ -51,9 +51,25 @@ function AddMenuItem() {
 
   const handleSubmit = async () => {
     setCategoryError("")
+
+    if (!menuItemName.trim() || !description.trim()) {
+      setCategoryError("Name and description are required.")
+      return
+    }
+
+    if (unitPrice <= 0) {
+      setCategoryError("Price must be greater than zero.")
+      return
+    }
+
+    if (categoryId <= 0) {
+      setCategoryError("Please select a category.")
+      return
+    }
+
     const newMenuItem = {
-      menuItemName,
-      description,
+      menuItemName: menuItemName.trim(),
+      description: description.trim(),
       unitPrice,
       categoryId
     }

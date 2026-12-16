@@ -498,6 +498,88 @@ namespace RestaurantPosSystem.Tests.Unit
     }
 
     [Fact]
+    public async Task GetMenuItemsByCategoryIdAsync_ShouldOnlyDeductPendingAndPreparingItemsFromAvailableStock()
+    {
+      var category = new Category
+      {
+        CategoryId = 6,
+        CategoryName = "Starters"
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        CategoryId = 6,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m,
+        InventoryItem = new InventoryItem
+        {
+          InventoryItemId = 1,
+          MenuItemId = 1,
+          StockQuantity = 20
+        }
+      };
+
+      var order = new Order
+      {
+        OrderId = 1,
+        OrderStatus = OrderStatus.Open,
+        OrderItems = new List<OrderItem>
+        {
+          new OrderItem
+          {
+            MenuItemId = 1,
+            Quantity = 2,
+            OrderItemStatus = OrderItemStatus.Pending
+          },
+          new OrderItem
+          {
+            MenuItemId = 1,
+            Quantity = 3,
+            OrderItemStatus = OrderItemStatus.Preparing
+          },
+          new OrderItem
+          {
+            MenuItemId = 1,
+            Quantity = 4,
+            OrderItemStatus = OrderItemStatus.Ready
+          },
+          new OrderItem
+          {
+            MenuItemId = 1,
+            Quantity = 1,
+            OrderItemStatus = OrderItemStatus.Served
+          }
+        }
+      };
+
+      _menuRepositoryMock.Setup(x => x.GetCategoryByCategoryIdAsync(6))
+        .ReturnsAsync(category);
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemsByCategoryIdAsync(6))
+        .ReturnsAsync(new List<MenuItem> { menuItem });
+
+      _orderRepositoryMock.Setup(x => x.GetAllOpenOrdersAsync())
+        .ReturnsAsync(new List<Order> { order });
+
+      _mapperMock.Setup(x => x.Map<IEnumerable<MenuItemDto>>(It.IsAny<object>()))
+        .Returns(new List<MenuItemDto>
+        {
+          new MenuItemDto
+          {
+            MenuItemId = 1,
+            MenuItemName = "Soup Of The Day",
+            UnitPrice = 9.99m
+          }
+        });
+
+      var result = await _menuService.GetMenuItemsByCategoryIdAsync(6);
+
+      result.ShouldNotBeNull();
+      result.First().AvailableStock.ShouldBe(15);
+    }
+
+    [Fact]
     public async Task CreateMenuItemAsync_ShouldThrowArgumentNullException_WhenDtoIsNull()
     {
       await Assert.ThrowsAsync<ArgumentNullException>(

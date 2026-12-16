@@ -1,6 +1,4 @@
-using System.Diagnostics.Tracing;
 using RestaurantPosSystem.Domain.Entities;
-
 namespace RestaurantPosSystem.Application.Interfaces
 {
   public interface IInventoryRepository

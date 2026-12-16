@@ -19,7 +19,7 @@ function Login() {
     setEmailError("")
     setPasswordError("")
 
-    if(!email)
+    if(!email.trim())
     {
       setEmailError("Please enter your email")
       return
@@ -38,7 +38,7 @@ function Login() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          email,
+          email: email.trim(),
           password
         })
       })
@@ -88,8 +88,9 @@ function Login() {
           {emailError && (
           <p className="validation-error">{emailError}</p>
           )}
-          <label>Email</label>
+          <label htmlFor="email">Email</label>
           <input
+          id="email"
           type="email"
           value={email}
           onChange={event => {
@@ -104,8 +105,9 @@ function Login() {
           {passwordError && (
           <p className="validation-error">{passwordError}</p>
           )}
-          <label>Password</label>
+          <label htmlFor="password">Password</label>
           <input
+          id="password"
           type="password"
           value={password}
           onChange={event => {

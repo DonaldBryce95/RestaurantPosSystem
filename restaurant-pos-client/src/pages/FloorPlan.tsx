@@ -10,9 +10,9 @@ type Table = {
 }
 
 function FloorPlan(){
-  const [tables, setTables] = useState<Table[]>([]);
+  const [tables, setTables] = useState<Table[]>([])
   const [tableError, setTableError] = useState("")
-  const [selectedTableId, setSelectedTableId] = useState<number | null>(null);
+  const [selectedTableId, setSelectedTableId] = useState<number | null>(null)
 
   const navigate = useNavigate();
 
@@ -27,14 +27,12 @@ function FloorPlan(){
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`
         },
-        body: JSON.stringify({
-          tableId: tableId
-        })
+        body: JSON.stringify({ tableId })
       });
 
       if(!response.ok)
       {
-        console.log("Unable to assign table.");
+        setTableError("Unable to assign table.")
         return
       }
 
@@ -47,12 +45,10 @@ function FloorPlan(){
           : table
         )
       );
-
-      console.log(data)
     }
     catch
     {
-      console.log("Unable to connect to server.");
+      setTableError("Unable to connect to server.")
     }
   }
 

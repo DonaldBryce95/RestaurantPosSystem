@@ -61,9 +61,31 @@ function EditInventoryItem() {
   }, [inventoryItemId])
 
   const handleUpdate = async () => {
+    setInventoryItemError("")
+
+    if (!inventoryItemId) {
+      setInventoryItemError("Invalid inventory item ID.")
+      return
+    }
+
+    if (!menuItemName.trim() || !description.trim()) {
+      setInventoryItemError("Name and description are required.")
+      return
+    }
+
+    if (unitPrice <= 0) {
+      setInventoryItemError("Price must be greater than zero.")
+      return
+    }
+
+    if (stockQuantity < 0) {
+      setInventoryItemError("Stock quantity cannot be negative.")
+      return
+    }
+
     const updatedItem = {
-      menuItemName,
-      description,
+      menuItemName: menuItemName.trim(),
+      description: description.trim(),
       unitPrice,
       stockQuantity
     }

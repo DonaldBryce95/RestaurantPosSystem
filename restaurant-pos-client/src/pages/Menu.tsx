@@ -129,8 +129,6 @@ function Menu() {
         const data = await response.json()
 
         setCategory(data)
-
-        console.log(data)
       }
       catch
       {
@@ -171,6 +169,7 @@ function Menu() {
 
   const addItemToOrder = async (orderId: number, menuItemId: number) => {
     setOrderSuccess("");
+    setOrderError("");
     const token = localStorage.getItem("token")
     try
     {
@@ -236,6 +235,7 @@ function Menu() {
 }
 
 const markItemAsServed = async (orderItemId: number) => {
+  setOrderError("");
   const token = localStorage.getItem("token")
   try {
     const response = await fetch(

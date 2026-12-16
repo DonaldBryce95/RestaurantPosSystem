@@ -1,4 +1,3 @@
-using System.Formats.Asn1;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
@@ -201,7 +200,7 @@ namespace RestaurantPosSystem.Tests.Integration
 
       var inventoryItemId = inventoryItem.InventoryItemId;
 
-      var client = factory.CreateClient();
+      using var client = factory.CreateClient();
       await AuthenticationHelper.AuthenticateAsAdminAsync(client);
 
       var updateStockQuantityDto = new UpdateInventoryItemDto

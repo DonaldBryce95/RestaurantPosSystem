@@ -1,8 +1,9 @@
 using AutoMapper;
-using Microsoft.VisualStudio.TestPlatform.Common.Utilities;
+using Microsoft.AspNetCore.SignalR;
 using Moq;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Application.Events;
+using RestaurantPosSystem.Application.Hubs;
 using RestaurantPosSystem.Application.Interfaces;
 using RestaurantPosSystem.Application.Services;
 using RestaurantPosSystem.Domain.Entities;
@@ -20,6 +21,12 @@ namespace RestaurantPosSystem.Tests.Unit
 
     private readonly Mock<IMapper> _mapperMock;
 
+    private readonly Mock<IHubContext<RestaurantHub>> _hubContextMock;
+    
+    private readonly Mock<IHubClients> _hubClientsMock;
+
+    private readonly Mock<IClientProxy> _clientProxyMock;
+
     private readonly OrderService _orderService;
 
     public OrderServiceTests()
@@ -28,8 +35,37 @@ namespace RestaurantPosSystem.Tests.Unit
       _menuRepositoryMock = new Mock<IMenuRepository>();
       _eventPublisherMock = new Mock<IEventPublisher>();
       _mapperMock = new Mock<IMapper>();
+      _hubContextMock = new Mock<IHubContext<RestaurantHub>>();
+      _hubClientsMock = new Mock<IHubClients>();
+      _clientProxyMock = new Mock<IClientProxy>();
 
-      _orderService = new OrderService(_orderRepositoryMock.Object, _menuRepositoryMock.Object, _eventPublisherMock.Object, _mapperMock.Object);
+      _hubContextMock
+      .Setup(x => x.Clients)
+      .Returns(_hubClientsMock.Object);
+
+      _hubClientsMock
+      .Setup(x => x.Group("Bar"))
+      .Returns(_clientProxyMock.Object);
+
+      _hubClientsMock
+      .Setup(x => x.Group("Kitchen"))
+      .Returns(_clientProxyMock.Object);
+
+      _clientProxyMock
+      .Setup(x => x.SendCoreAsync(
+        "DrinksUpdated",
+        It.IsAny<object?[]>(),
+        It.IsAny<CancellationToken>()))
+      .Returns(Task.CompletedTask);
+
+      _clientProxyMock
+      .Setup(x => x.SendCoreAsync(
+        "FoodUpdated",
+        It.IsAny<object?[]>(),
+        It.IsAny<CancellationToken>()))
+      .Returns(Task.CompletedTask);
+
+      _orderService = new OrderService(_orderRepositoryMock.Object, _menuRepositoryMock.Object, _eventPublisherMock.Object, _mapperMock.Object, _hubContextMock.Object);
     }
     
     [Fact]
@@ -319,6 +355,91 @@ namespace RestaurantPosSystem.Tests.Unit
       result.ShouldBeNull();
 
       _orderRepositoryMock.Verify(x => x.GetOrderByOrderIdAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task AddOrderItemToOrderAsync_ShouldOnlyReservePendingAndPreparingItems_WhenCheckingAvailableStock()
+    {
+      var order = new Order
+      {
+        OrderId = 1,
+        OrderStatus = OrderStatus.Open,
+        OrderItems = new List<OrderItem>
+        {
+          new OrderItem
+          {
+            OrderItemId = 1,
+            OrderId = 1,
+            MenuItemId = 1,
+            Quantity = 2,
+            OrderItemStatus = OrderItemStatus.Pending
+          },
+          new OrderItem
+          {
+            OrderItemId = 2,
+            OrderId = 1,
+            MenuItemId = 1,
+            Quantity = 3,
+            OrderItemStatus = OrderItemStatus.Preparing
+          },
+          new OrderItem
+          {
+            OrderItemId = 3,
+            OrderId = 1,
+            MenuItemId = 1,
+            Quantity = 4,
+            OrderItemStatus = OrderItemStatus.Ready
+          },
+          new OrderItem
+          {
+            OrderItemId = 4,
+            OrderId = 1,
+            MenuItemId = 1,
+            Quantity = 1,
+            OrderItemStatus = OrderItemStatus.Served
+          }
+        }
+      };
+
+      var inventoryItem = new InventoryItem
+      {
+        InventoryItemId = 1,
+        MenuItemId = 1,
+        StockQuantity = 6
+      };
+
+      var menuItem = new MenuItem
+      {
+        MenuItemId = 1,
+        MenuItemName = "Soup Of The Day",
+        UnitPrice = 9.99m,
+        InventoryItem = inventoryItem
+      };
+
+      var orderDto = new OrderDto
+      {
+        OrderId = 1
+      };
+
+      _orderRepositoryMock.Setup(x => x.GetOrderByOrderIdAsync(1))
+        .ReturnsAsync(order);
+
+      _menuRepositoryMock.Setup(x => x.GetMenuItemByMenuItemIdAsync(1))
+        .ReturnsAsync(menuItem);
+
+      _orderRepositoryMock.Setup(x => x.GetAllOpenOrdersAsync())
+        .ReturnsAsync(new List<Order> { order });
+
+      _mapperMock.Setup(x => x.Map<OrderDto>(order))
+        .Returns(orderDto);
+
+      var result = await _orderService.AddOrderItemToOrderAsync(1, 1);
+
+      result.ShouldNotBeNull();
+      order.OrderItems.First(x => x.OrderItemStatus == OrderItemStatus.Pending)
+        .Quantity.ShouldBe(3);
+
+      _orderRepositoryMock.Verify(x => x.SaveChangesAsync(), Times.Once);
     }
 
     [Fact]
@@ -750,6 +871,24 @@ namespace RestaurantPosSystem.Tests.Unit
       _eventPublisherMock.Verify(x => x.PublishAsync(It.IsAny<OrderSentToBarEvent>()), Times.Never);
  
       _orderRepositoryMock.Verify(x => x.SaveChangesAsync(), Times.Once);
+
+      _hubContextMock.Verify(
+      x => x.Clients.Group("Kitchen"),
+      Times.Once);
+
+      _clientProxyMock.Verify(
+      x => x.SendCoreAsync(
+          "FoodUpdated",
+          It.IsAny<object?[]>(),
+          It.IsAny<CancellationToken>()),
+      Times.Once);
+
+      _clientProxyMock.Verify(
+      x => x.SendCoreAsync(
+          "DrinksUpdated",
+          It.IsAny<object?[]>(),
+          It.IsAny<CancellationToken>()),
+      Times.Never);
     }
 
     [Fact]
@@ -828,6 +967,24 @@ namespace RestaurantPosSystem.Tests.Unit
       _eventPublisherMock.Verify(x => x.PublishAsync(It.IsAny<OrderSentToKitchenEvent>()), Times.Never);
  
       _orderRepositoryMock.Verify(x => x.SaveChangesAsync(), Times.Once);
+
+      _hubContextMock.Verify(
+      x => x.Clients.Group("Bar"),
+      Times.Once);
+
+      _clientProxyMock.Verify(
+      x => x.SendCoreAsync(
+          "DrinksUpdated",
+          It.IsAny<object?[]>(),
+          It.IsAny<CancellationToken>()),
+      Times.Once);
+
+      _clientProxyMock.Verify(
+      x => x.SendCoreAsync(
+          "FoodUpdated",
+          It.IsAny<object?[]>(),
+          It.IsAny<CancellationToken>()),
+      Times.Never);
     }
 
     [Fact]
@@ -906,6 +1063,28 @@ namespace RestaurantPosSystem.Tests.Unit
       _eventPublisherMock.Verify(x => x.PublishAsync(It.IsAny<OrderSentToKitchenEvent>()), Times.Once);
  
       _orderRepositoryMock.Verify(x => x.SaveChangesAsync(), Times.Once);
+
+      _hubContextMock.Verify(
+      x => x.Clients.Group("Bar"),
+      Times.Once);
+
+      _hubContextMock.Verify(
+      x => x.Clients.Group("Kitchen"),
+      Times.Once);
+
+      _clientProxyMock.Verify(
+      x => x.SendCoreAsync(
+          "DrinksUpdated",
+          It.IsAny<object?[]>(),
+          It.IsAny<CancellationToken>()),
+      Times.Once);
+
+      _clientProxyMock.Verify(
+      x => x.SendCoreAsync(
+          "FoodUpdated",
+          It.IsAny<object?[]>(),
+          It.IsAny<CancellationToken>()),
+      Times.Once);
     }
 
     [Fact]

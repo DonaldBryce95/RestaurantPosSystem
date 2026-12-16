@@ -68,19 +68,25 @@ function AdminMenuItems() {
           </tr>
         </thead>
         <tbody>
-          {inventoryItems.map(item => (
-            <tr key={item.inventoryItemId}>
-              <td>{item.menuItemName}</td>
-              <td>{item.description}</td>
-              <td>{item.unitPrice.toFixed(2)}</td>
-              <td>{item.stockQuantity}</td>
-              <td>
-                <button onClick={() => navigate(`/admin-menuitems/edit/${item.inventoryItemId}`)}>
-                  Edit
-                </button>
-              </td>
+          {inventoryItems.length === 0 ? (
+            <tr>
+              <td colSpan={5}>No menu items found.</td>
             </tr>
-          ))}
+          ) : (
+            inventoryItems.map(item => (
+              <tr key={item.inventoryItemId}>
+                <td>{item.menuItemName}</td>
+                <td>{item.description}</td>
+                <td>{item.unitPrice.toFixed(2)}</td>
+                <td>{item.stockQuantity}</td>
+                <td>
+                  <button onClick={() => navigate(`/admin-menuitems/edit/${item.inventoryItemId}`)}>
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            ))
+          )}
         </tbody>
     </table>
     </div>

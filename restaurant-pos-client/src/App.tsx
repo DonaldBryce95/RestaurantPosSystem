@@ -10,6 +10,9 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminMenuItems from "./pages/AdminMenuItems";
 import EditInventoryItem from "./pages/EditInventoryItem";
 import AddMenuItem from "./pages/AddMenuItem"
+import AdminCategories from "./pages/AdminCategories";
+import EditCategory from "./pages/EditCategory";
+import AddCategory from "./pages/AddCategory";
 
 function App() {
   return (
@@ -22,8 +25,11 @@ function App() {
         <Route element={<ProtectedRoute allowedRoles={["Admin"]} />}>
           <Route path="/admin-dashboard" element={<AdminDashboard />} />
           <Route path="/admin-menuitems" element={<AdminMenuItems />} />
+          <Route path="/admin-categories" element={<AdminCategories />} />
           <Route path="/admin-menuitems/edit/:inventoryItemId" element={<EditInventoryItem/>} />
+          <Route path="/admin-categories/edit/:categoryId" element={<EditCategory/>} />
           <Route path="/admin-menuitems/add" element={<AddMenuItem />} />
+          <Route path="/admin-categories/add" element={<AddCategory />} />
         </Route>
 
         <Route element={<ProtectedRoute allowedRoles={["Admin", "Waiter"]} />}>
