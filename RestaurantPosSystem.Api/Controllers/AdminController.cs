@@ -95,7 +95,20 @@ namespace RestaurantPosSystem.Api.Controllers
       return StatusCode(StatusCodes.Status201Created, category);
     }
 
-    [HttpPut("categories/{categoryId}")]
+    [HttpGet("categories/{categoryId}")]
+    public async Task<ActionResult<CategoryDto>> GetCategory(int categoryId)
+    {
+      var category = await _menuService.GetCategoryByIdAsync(categoryId);
+
+      if(category == null)
+      {
+        return NotFound();
+      }
+
+      return category;
+    }
+
+    [HttpPut("categories/{categoryId:int}")]
     public async Task<ActionResult<CategoryDto>> UpdateCategory(int categoryId, [FromBody]UpdateCategoryDto updateCategoryDto)
     {
       var category = await _menuService.UpdateCategoryAsync(categoryId, updateCategoryDto);

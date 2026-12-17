@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import * as signalR from "@microsoft/signalr"
 import './Bar.css'
 
 type BarOrder = {
@@ -60,9 +61,28 @@ function Bar() {
 
     getDrinkOrders()
 
-    const intervalId = setInterval(getDrinkOrders, 5000)
+    const connection = new signalR.HubConnectionBuilder()
+    .withUrl("http://localhost:5056/hubs/restaurant", {
+      accessTokenFactory: () => localStorage.getItem("token") ?? ""
+    })
+    .withAutomaticReconnect()
+    .build()
 
-    return () => clearInterval(intervalId)
+    connection.on("DrinksUpdated", () => {
+      getDrinkOrders()
+    })
+
+    connection.onreconnected(async () => {
+      await connection.invoke("JoinBar")
+    })
+
+    connection.start()
+    .then(() => connection.invoke("JoinBar"))
+    .catch(error => console.error("SignalR connection error:", error))
+
+    return () => {
+      connection.stop()
+    }
   }, [])
 
   const markItemReady = async (orderItemId: number) => {
@@ -107,6 +127,8 @@ function Bar() {
   return (
     <div className="bar-page">
       {orderError && <p>{orderError}</p>}
+
+      {barOrders.length === 0 && <p>No drink orders currently.</p>}
       
       {barOrders.map(order => (
         <div className="bar-order-card" key={order.orderId}>

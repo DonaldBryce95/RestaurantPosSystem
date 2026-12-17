@@ -6,6 +6,8 @@ namespace RestaurantPosSystem.Application.Interfaces
   {
     Task<IEnumerable<CategoryDto>> GetAllCategoriesAsync();
 
+    Task<CategoryDto?> GetCategoryByIdAsync(int categoryId);
+
     Task<IEnumerable<MenuItemDto>?> GetMenuItemsByCategoryIdAsync(int categoryId);
 
     Task<MenuItemDto> CreateMenuItemAsync(CreateMenuItemDto createMenuItemDto);

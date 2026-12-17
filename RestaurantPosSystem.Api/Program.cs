@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using RestaurantPosSystem.Api.Exceptions;
+using RestaurantPosSystem.Application.Hubs;
 using RestaurantPosSystem.Application.Interfaces;
 using RestaurantPosSystem.Application.Mappings;
 using RestaurantPosSystem.Application.Services;
@@ -18,6 +19,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
+builder.Services.AddHealthChecks();
+builder.Services.AddSignalR();
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<ITableRepository, TableRepository>();
 builder.Services.AddScoped<ITableService, TableService>();
@@ -56,6 +59,24 @@ builder.Services.AddAuthentication(options =>
         IssuerSigningKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
     };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+
+            var path = context.HttpContext.Request.Path;
+
+            if (!string.IsNullOrEmpty(accessToken) &&
+                path.StartsWithSegments("/hubs/restaurant"))
+            {
+                context.Token = accessToken;
+            }
+
+            return Task.CompletedTask;
+        }
+    };
 });
 
 builder.Services.AddAuthorization();
@@ -66,7 +87,8 @@ builder.Services.AddCors(options =>
 options.AddPolicy("React", policy =>
 policy.WithOrigins("http://localhost:5173")
 .AllowAnyHeader()
-.AllowAnyMethod());
+.AllowAnyMethod()
+.AllowCredentials());
 });
 
 builder.Services.AddMassTransit(x =>
@@ -75,10 +97,10 @@ builder.Services.AddMassTransit(x =>
     x.AddConsumer<OrderItemReadyConsumer>();
     x.UsingRabbitMq((context, cfg) =>
     {
-        cfg.Host("localhost", "/", h =>
+        cfg.Host(builder.Configuration["RabbitMQ:Host"] ?? "localhost", "/", h =>
         {
-            h.Username("guest");
-            h.Password("guest");
+            h.Username(builder.Configuration["RabbitMQ:Username"] ?? "guest");
+            h.Password(builder.Configuration["RabbitMQ:Password"] ?? "guest");
         });
 
         cfg.ConfigureEndpoints(context);
@@ -98,7 +120,6 @@ if (!app.Environment.IsEnvironment("Testing"))
     }
 }
 
-
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -113,6 +134,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<RestaurantHub>("/hubs/restaurant");
+app.MapHealthChecks("/health");
 
 app.Run();
 

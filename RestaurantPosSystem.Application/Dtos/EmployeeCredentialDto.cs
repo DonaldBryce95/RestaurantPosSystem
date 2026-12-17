@@ -13,6 +13,7 @@ namespace RestaurantPosSystem.Application.Dtos
     public string Password { get; set; } = string.Empty;
 
     [Required]
+    [StringLength(30)]
     public string Role { get; set; } = string.Empty;
   }
 }

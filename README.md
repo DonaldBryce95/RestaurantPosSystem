@@ -1,20 +1,22 @@
-# Restaurant POS System 
+# Restaurant POS System
 
 A full-stack restaurant point-of-sale system built with .NET 10 and React.
 
-The application is designed to manage everyday restaurant operations, including table assignments, customer orders, menu items, inventory, and kitchen and bar workflows.
+The application manages everyday restaurant operations, including table assignments, customer orders, menu items, inventory, and kitchen and bar workflows.
 
-This project was built to practise and demonstrate backend development, REST API design, database management, authentication, messaging, frontend integration, and automated testing.
+This project was built to practise and demonstrate backend development, REST API design, database management, authentication, asynchronous messaging, real-time communication, frontend integration, and automated testing.
 
-# Features
+## Features
 
-## Authentication and authorization
+- Authentication and authorization
 
-- JWT-based authentication.
+- JWT-based authentication
 
 - Role-based access for Admin, Waiter, Chef, and Bartender.
 
 - Admin can create employee accounts.
+
+- Role-based frontend navigation and access.
 
 ## Table management
 
@@ -38,6 +40,8 @@ This project was built to practise and demonstrate backend development, REST API
 
 - Admin can create and update menu items.
 
+- Manage menu categories.
+
 - Mark menu items as available or unavailable.
 
 ## Inventory management
@@ -54,9 +58,21 @@ This project was built to practise and demonstrate backend development, REST API
 
 - Separate food and drink preparation workflows.
 
-- RabbitMQ and MassTransit messaging.
+- RabbitMQ and MassTransit for asynchronous messaging.
 
 - Track items through preparation and completion.
+
+- Real-time updates using SignalR.
+
+- Kitchen and bar views receive updates without relying on periodic polling.
+
+## Administration
+
+- Admin dashboard.
+
+- Category management.
+
+- Inventory management.
 
 ## Technology Stack
 
@@ -78,9 +94,11 @@ This project was built to practise and demonstrate backend development, REST API
 
 - AutoMapper
 
+- SignalR
+
 ### Frontend
 
-- React
+- React 19
 
 - TypeScript
 
@@ -108,50 +126,39 @@ This project was built to practise and demonstrate backend development, REST API
 
 - MassTransit Test Harness
 
-### Development Tools
+### Development and Infrastructure
 
 - Visual Studio
 
 - Visual Studio Code
 
-- Git
+- Git and GitHub
 
 - Docker Desktop
 
+- Docker Compose
+
+- GitHub Actions
+
 ## Project Structure
 
-```text
+```
 RestaurantPosSystem/
 │
-├── RestaurantPosSystem.Api/
-│   ├── Controllers/
-│   ├── Exceptions/
-│   └── Properties/
-│
-├── RestaurantPosSystem.Application/
-│   ├── Dtos/
-│   ├── Events/
-│   ├── Exceptions/
-│   ├── Interfaces/
-│   ├── Mappings/
-│   └── Services/
-│
-├── RestaurantPosSystem.Domain/
-│   └── Entities/
-│
-├── RestaurantPosSystem.Infrastructure/
-│   ├── Data/
-│   ├── Identity/
-│   ├── Messaging/
-│   ├── Migrations/
-│   ├── Repositories/
-│   └── Services/
-│
-├── Tests/
-│   └── RestaurantPosSystem.Tests/
-│
+├── .github/
 ├── restaurant-pos-client/
+├── RestaurantPosSystem.Api/
+├── RestaurantPosSystem.Application/
+├── RestaurantPosSystem.Domain/
+├── RestaurantPosSystem.Infrastructure/
+├── Tests/
 │
+├── .dockerignore
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── Dockerfile
+├── README.md
 └── RestaurantPosSystem.slnx
 ```
 
@@ -159,68 +166,66 @@ RestaurantPosSystem/
 
 ### Prerequisites
 
-Before running the application, make sure you have installed:
-
 - .NET 10 SDK
 
 - Node.js and npm
 
-- SQL Server
+- SQL Server (local installation or Docker)
 
 - Docker Desktop
 
-RabbitMQ is used for messaging and runs locally in Docker.
+RabbitMQ is used for messaging and runs through Docker.
 
 ### 1. Clone the repository
 
 ```powershell
-git clone <your-github-repository-url>
+git clone https://github.com/DonaldBryce95/RestaurantPosSystem.git
 cd RestaurantPosSystem
 ```
 
-### 2. Database configuration
+### 2. Configure User Secrets
 
-The application uses SQL Server for data storage.
+The API uses .NET User Secrets to store sensitive configuration during local development.
 
-Update the `DefaultConnection` connection string in:
+From the solution root, run:
 
-`RestaurantPosSystem.Api/appsettings.json`
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<your-sql-server-connection-string>" --project RestaurantPosSystem.Api
+```
 
-Set it to match your local SQL Server instance and database.
+```powershell
+dotnet user-secrets set "Jwt:Key" "<your-strong-signing-key>" --project RestaurantPosSystem.Api
+```
 
-Apply the Entity Framework Core migrations from the solution root:
+```powershell
+dotnet user-secrets set "SeedAdmin:Email" "<your-admin-email>" --project RestaurantPosSystem.Api
+```
+
+```powershell
+dotnet user-secrets set "SeedAdmin:Password" "<your-admin-password>" --project RestaurantPosSystem.Api
+```
+
+Replace the placeholder values with your own configuration.
+
+The application creates the initial administrator account and required roles when the API starts outside the Testing environment.
+
+### 3. Apply database migrations
+
+From the solution root:
 
 ```powershell
 dotnet ef database update --project RestaurantPosSystem.Infrastructure --startup-project RestaurantPosSystem.Api
 ```
 
-### 3. Configure User Secrets
-
-The API uses .NET User Secrets to store sensitive configuration during local development.
-
-From the solution root, run the following commands:
-
-```powershell
-dotnet user-secrets set "Jwt:Key" "<your-strong-signing-key>" --project RestaurantPosSystem.Api
-
-dotnet user-secrets set "SeedAdmin:Email" "<your-admin-email>" --project RestaurantPosSystem.Api
-
-dotnet user-secrets set "SeedAdmin:Password" "<your-admin-password>" --project RestaurantPosSystem.Api
-```
-
-Replace the placeholder values with your own credentials.
-
-The application creates the initial administrator account and required roles when the API starts outside the Testing environment.
-
 ### 4. Start RabbitMQ
 
-Start RabbitMQ using Docker Desktop. The application expects RabbitMQ to be available locally on:
+Start RabbitMQ using Docker.
 
-AMQP: `localhost:5672`
+The application expects RabbitMQ to be available locally on:
+
+AMQP: localhost:5672
 
 Management dashboard: http://localhost:15672
-
-The RabbitMQ management dashboard can be accessed through your browser.
 
 ### 5. Run the API
 
@@ -248,14 +253,98 @@ The React frontend runs at:
 
 http://localhost:5173
 
-### Frontend commands
+#### Frontend commands
 
-Run these commands from the restaurant-pos-client directory:
+Run these from the restaurant-pos-client directory:
 
 ```powershell
 npm run build
 npm run lint
 npm run preview
+```
+
+## Docker
+
+The application can be run using Docker Compose. This starts the complete application stack:
+
+- ASP.NET Core API
+
+- SQL Server
+
+- RabbitMQ
+
+- React frontend
+
+### Prerequisites
+
+- Docker Desktop installed and running.
+
+### 1. Configure environment variables
+
+Create a .env file in the repository root, alongside the Docker Compose file.
+
+Add the following variables:
+
+```env
+SA_PASSWORD=YourStrongSqlServerPassword123!
+RABBITMQ_USER=your-rabbitmq-username
+RABBITMQ_PASSWORD=your-rabbitmq-password
+JWT_KEY=your-strong-jwt-signing-key-at-least-32-characters
+SEED_ADMIN_EMAIL=admin@example.com
+SEED_ADMIN_PASSWORD=YourStrongAdminPassword123!
+```
+
+Replace the example values with your own secure credentials.
+
+Do not commit your .env file to Git.
+
+### 2. Build and start the application
+
+From the repository root, run:
+
+```powershell
+docker compose up --build -d
+```
+
+Docker Compose automatically applies any pending Entity Framework Core migrations before starting the API. The API only starts once the migration service has completed successfully.
+
+This builds the API and frontend images, pulls the required service images, and starts the application containers.
+
+### 3. Access the application
+
+Once the containers are healthy, the application is available at:
+
+- React frontend: http://localhost:5173
+- API: http://localhost:5056
+- API health check: http://localhost:5056/health
+- RabbitMQ management: http://localhost:15672
+
+RabbitMQ management credentials are the username and password configured in `.env`.
+
+### 4. Check container status
+
+```powershell
+docker compose ps
+```
+
+To view application logs:
+
+```powershell
+docker compose logs -f
+```
+
+### 5. Stop the application
+
+```powershell
+docker compose down
+```
+
+The SQL Server data is stored in a Docker volume and is preserved when containers are stopped and removed.
+
+To start the application again without rebuilding:
+
+```powershell
+docker compose up -d
 ```
 
 ## Testing
@@ -272,18 +361,22 @@ The tests cover key application workflows, including table assignment, order man
 
 ### Running the tests
 
-From the solution root, run:
+From the solution root:
 
 ```powershell
 dotnet test
 ```
 
+## Continuous Integration
+
+GitHub Actions is used to automate the build and test process.
+
+The CI pipeline helps verify that changes compile successfully and that the automated test suite passes.
+
 ## Future Improvements
 
-- Docker: Containerize the application services and manage the application stack using Docker Compose.
-
-- CI/CD: Introduce a GitHub Actions pipeline to automate builds and tests.
-
-- Administration: Expand administrative functionality with category, employee, and reporting management.
-
 - Reliability: Explore additional transaction handling and messaging patterns such as the transactional outbox and idempotent message processing.
+
+- Administration: Expand administrative reporting functionality.
+
+- Cloud deployment: Explore deploying the application to a cloud hosting environment.

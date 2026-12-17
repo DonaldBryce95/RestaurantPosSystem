@@ -1,6 +1,8 @@
 using AutoMapper;
+using Microsoft.AspNetCore.SignalR;
 using RestaurantPosSystem.Application.Dtos;
 using RestaurantPosSystem.Application.Events;
+using RestaurantPosSystem.Application.Hubs;
 using RestaurantPosSystem.Application.Interfaces;
 using RestaurantPosSystem.Domain.Entities;
 
@@ -14,14 +16,17 @@ namespace RestaurantPosSystem.Application.Services
 
     private readonly IEventPublisher _eventPublisher;
 
+    private readonly IHubContext<RestaurantHub> _hubContext;
+
     private readonly IMapper _mapper;
 
-    public OrderService(IOrderRepository orderRepository, IMenuRepository menuRepository, IEventPublisher eventPublisher, IMapper mapper)
+    public OrderService(IOrderRepository orderRepository, IMenuRepository menuRepository, IEventPublisher eventPublisher, IMapper mapper, IHubContext<RestaurantHub> hubContext)
     {
       _orderRepository = orderRepository;
       _menuRepository = menuRepository;
       _eventPublisher = eventPublisher;
       _mapper = mapper;
+      _hubContext = hubContext;
     }
 
     public async Task<OrderDto?> AddOrderItemToOrderAsync(int orderId, int menuItemId)
@@ -52,7 +57,7 @@ namespace RestaurantPosSystem.Application.Services
 
       var openOrders = await _orderRepository.GetAllOpenOrdersAsync();
 
-      var reservedQuantity = openOrders.SelectMany(o => o.OrderItems).Where(oi => oi.MenuItemId == menuItemId).Sum(oi => oi.Quantity);
+      var reservedQuantity = openOrders.SelectMany(o => o.OrderItems).Where(oi => oi.MenuItemId == menuItemId && (oi.OrderItemStatus == OrderItemStatus.Pending || oi.OrderItemStatus == OrderItemStatus.Preparing)).Sum(oi => oi.Quantity);
 
       if (item.InventoryItem == null)
       {
@@ -244,11 +249,13 @@ namespace RestaurantPosSystem.Application.Services
       if(kitchenItems.Any())
       {
         await _eventPublisher.PublishAsync(orderSentEvent);
+        await _hubContext.Clients.Group("Kitchen").SendAsync("FoodUpdated");
       }
 
       if (drinkItems.Any())
       {
         await _eventPublisher.PublishAsync(orderSentToBar);
+        await _hubContext.Clients.Group("Bar").SendAsync("DrinksUpdated");
       }
 
       return _mapper.Map<OrderDto>(order);

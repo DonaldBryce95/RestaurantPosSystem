@@ -94,7 +94,7 @@ namespace RestaurantPosSystem.Application.Services
 
       if(category.MenuItems.Any())
       {
-        throw new InvalidOperationException("Unable to delete category becuase it currently contains menu items");
+        throw new InvalidOperationException("Unable to delete category because it currently contains menu items");
       }
 
       return await _menuRepository.DeleteCategoryAsync(category);
@@ -124,7 +124,7 @@ namespace RestaurantPosSystem.Application.Services
 
       foreach (var menuItemDto in menuItemDtos)
       {
-        var reservedQuantity = openOrders.SelectMany(o => o.OrderItems).Where(oi => oi.MenuItemId == menuItemDto.MenuItemId).Sum(oi => oi.Quantity);
+        var reservedQuantity = openOrders.SelectMany(o => o.OrderItems).Where(oi => oi.MenuItemId == menuItemDto.MenuItemId && (oi.OrderItemStatus == OrderItemStatus.Pending || oi.OrderItemStatus == OrderItemStatus.Preparing)).Sum(oi => oi.Quantity);
 
         var menuItem = menuItems.First(mi => mi.MenuItemId == menuItemDto.MenuItemId);
 
@@ -232,6 +232,18 @@ namespace RestaurantPosSystem.Application.Services
       var updatedMenuItem = await _menuRepository.UpdateMenuItemAsync(existingMenuItem);
 
       return _mapper.Map<MenuItemDto>(updatedMenuItem);
+    }
+
+    public async Task<CategoryDto?> GetCategoryByIdAsync(int categoryId)
+    {
+      var category = await _menuRepository.GetCategoryByCategoryIdAsync(categoryId);
+
+      if(category == null)
+      {
+        return null;
+      }
+
+      return _mapper.Map<CategoryDto>(category);
     }
   }
 }
