@@ -31,6 +31,23 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+
+  migrate:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    container_name: restaurant-pos-migrate
+    working_dir: /src
+    volumes:
+      - .:/src
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=RestaurantPosSystem;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False;"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - "dotnet tool install --tool-path /tools dotnet-ef --version 10.0.16 && dotnet restore RestaurantPosSystem.Api/RestaurantPosSystem.Api.csproj && /tools/dotnet-ef database update --project RestaurantPosSystem.Infrastructure --startup-project RestaurantPosSystem.Api"
+    restart: "no"
+
   api:
     build:
       context: .
@@ -54,6 +71,8 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 10s
